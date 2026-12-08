@@ -27,6 +27,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "WinGdiLib/WinGDIWindowFactory.h"
 #include "VulkanWindowLib/VulkanWinGDIWindowFactory.h"
 #include "WinInputLib/WinInput.h"
+#include "WinWaveoutLib/WinWaveoutSoundFactory.h"
 #include "IntoOblivionApp.h"
 
 
@@ -46,8 +47,9 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 	InitIntoOblivionGlobals();
 
 	{
-		Ptr<CWinGDIWindowFactory>	pNativeFactory;
-		CWinInput					cWinInput;
+		Ptr<CWinGDIWindowFactory>		pNativeFactory;
+		Ptr<CWinWaveoutSoundFactory>	pSoundFactory;
+		CWinInput						cWinInput;
 		CChars						szCommandLine;
 
 		//Rooted while the game runs.  Its windows hold it too, so it's freed after the last of them.
@@ -55,15 +57,19 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 		pNativeFactory = CreateVulkanOrGDIWindowFactory(!szCommandLine.Contains("-gdi"), &gcMemoryAllocator, hInstance, hPrevInstance, nCmdShow, "IntoOblivion");
 		szCommandLine.Kill();
 		ORoot()->Add(pNativeFactory);
+		pSoundFactory = OMalloc<CWinWaveoutSoundFactory>(&gcMemoryAllocator);
+		ORoot()->Add(pSoundFactory);
 
 		//The app's input reads the devices from the XML, then adds these.
 		cWinInput.Init(NULL, false);
 		pNativeFactory->SetRawInput(WinRawInputCallback, cWinInput.GetRaw());
 
-		bResult = RunIntoOblivionApp(&pNativeFactory, &cWinInput, "../../../CommonLibraries/Libraries/WinInputLib/xml");
+		bResult = RunIntoOblivionApp(&pNativeFactory, &pSoundFactory, &cWinInput, "../../../CommonLibraries/Libraries/WinInputLib/xml");
 
 		pNativeFactory->SetRawInput(NULL, NULL);
 		cWinInput.Kill();
+		ORoot()->Remove(pSoundFactory);
+		pSoundFactory = NULL;
 		ORoot()->Remove(pNativeFactory);
 		pNativeFactory = NULL;
 	}

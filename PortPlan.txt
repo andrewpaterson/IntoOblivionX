@@ -338,6 +338,19 @@ that repository's rules: a design page for what's new, and the sweep before comm
     - Keys (arrows, Right Ctrl; Escape and Alt+F4 quit) and the first gamepad (left stick or D-pad, A fires, any
       button starts) filled into IOXControls each tick.  Keys win over the pad, as now.
     - cheat.txt beside the program.
+    DONE 2026-12-08.  CIOXAudio (IOXAudio.h) plays what CIOXSounds asks for through the window's mixer: each effect a
+    CSoundCelVoice of its WAV, bStopLast stopping the last of the same effect; the songs CModuleVoices of the XMs,
+    cross-faded linearly by SetVolume each tick, a song asked for during a fade waiting for it (SoundManager's
+    queue); Quit fades out over 1 s after any fade (SoundKill).  CIOXInput (IOXInput.h) fills SIOXControls from
+    SIOXInputState, which CComponentInput's IsSourceDown/GetSourceAxis read by friendly name: stick, D-pad over it,
+    arrows over both, an axis at a time; Right Control fires going down and starts coming up; A fires going down; any
+    pad button held starts (PlayerControl and RunDemo).  The app gives the window a WinWaveout (Windows) or PulseAudio
+    (Linux) sound factory, reads cheat.txt and score.dat beside the program (ThreadLib's GetThisExecutable; not in a
+    snapshot) and saves score.dat when mbHighScoreChanged.  Escape, Alt+F4 and the close button (SetCloseApprover)
+    stop the game and fade the song out, then close: about 1.25 s, checked.  Quitting showed a Vulkan error, the
+    last frame never sent when a tick stops the window: fixed in CommonLibraries (Window.cpp, CWindow::Show), its
+    suites passing.  TestIOXAudio drives the voices without a mixer and through one with no device.  Not yet built
+    on Linux (step 12).
 
 11. Fullscreen (question 4): a borderless window covering its monitor, on Windows and X11, toggled with
     Alt+Enter.  CommonLibraries' WindowLib, WinGdiLib and X11Lib, with VulkanWindowLib's swapchain remade on the
@@ -524,3 +537,13 @@ Questions
     Smaller choices made in step 7, kept unless you say otherwise: a dead player isn't hit by enemies; an enemy that
     is going is not moved before it is taken away; the boss's bombs fall from where the boss was when its cannon
     went; killing the boss kills what's on the screen with score, as 2003.  ANSWERED 2026-12-08: all four kept.
+
+18. Which gamepad (step 10).  The plan says the first gamepad.  CComponentInput reads every gamepad added: a stick
+    is the one pushed furthest, a button is down if it's down on any.  Built that way.
+    a. (Recommended) Any gamepad, as built: whichever is picked up works, and one player can't be confused by it.
+    b. Only the first gamepad found, as 2003 (GamePadManagerGetConnectedGamePad(0)).
+
+    Smaller choices made in step 10, kept unless you say otherwise: any pad button held starts a game, the D-pad and
+    triggers too (2003's IsAnyButtonPressed), so a held button starts the next game straight after game over, as
+    2003; effects and songs play at full volume (2003's defaults were 1); while the song fades out on quitting the
+    game stands still and the window stays drawn.

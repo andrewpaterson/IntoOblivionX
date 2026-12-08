@@ -26,11 +26,14 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "InputLib/NativeInput.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/ComponentInput.h"
+#include "WindowLib/NativeSoundFactory.h"
 #include "WindowLib/NativeWindowFactory.h"
 #include "WindowLib/Window.h"
 #include "WindowLib/WindowInputSource.h"
 #include "WindowLib/WindowTheme.h"
+#include "IntoOblivionLib/IOXAudio.h"
 #include "IntoOblivionLib/IOXGame.h"
+#include "IntoOblivionLib/IOXInput.h"
 #include "IntoOblivionLib/IOXScene.h"
 #include "IntoOblivionLib/IOXCanvasDraw.h"
 #include "IntoOblivionLib/IOXScreenContainer.h"
@@ -43,13 +46,19 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 
 #define INTO_OBLIVION_MESH_DIRECTORY	"../../Data/Meshes"
 #define INTO_OBLIVION_TEXTURE_DIRECTORY	"../../Data/Textures"
+#define INTO_OBLIVION_SOUND_DIRECTORY	"../../Data/Sounds"
+#define INTO_OBLIVION_MUSIC_DIRECTORY	"../../Data/Music"
+#define INTO_OBLIVION_CHEAT_FILE		"cheat.txt"	//Beside the program: cheats are allowed if it's there.
+#define INTO_OBLIVION_SCORE_FILE		"score.dat"	//Beside the program (question 16): the high score.
 
 
 //Into Oblivion in a window: the game (CIOXGame) shown through its scene (CIOXScene).  main makes it, adds it to the
-//root, runs it and removes it from the root.  Escape quits.
+//root, runs it and removes it from the root.
 //
-//The window is ticked as fast as it's painted, and each tick advances the game by the time that's passed and puts it
-//into the scene.  Until the keys and the gamepad are read (PortPlan.txt step 10) the game stays in its demo.
+//The window is ticked as fast as it's painted.  Each tick fills the game's controls from the keys and the gamepads
+//(CIOXInput), advances the game by the time that's passed, puts it into the scene, plays what it asks for through the
+//window's sound mixer (CIOXAudio) and saves the high score when it has changed.  Escape, Alt+F4 or the close button
+//quit: the game stops, the song fades out, then the window closes.  cheat.txt and score.dat are beside the program.
 //
 //From the environment: IOX_SNAPSHOT=file saves the window as a PNG there after a few ticks, with the game not advanced
 //and the eye standing at IOX_SNAPSHOT_X (where the level starts if that isn't set), so it's the same picture every
@@ -71,15 +80,19 @@ protected:
 	Ptr<CInput>					mpInput;
 	Ptr<CWindowInputSource>		mpInputSource;
 	CComponentInput				mcComponentInput;
+	CIOXInput					mcInput;
+	Ptr<CIOXAudio>				mpAudio;
+	CChars						mszScoreFile;  //score.dat beside the program, empty for none (a snapshot).
 	bool						mbValid;
 	bool						mbInputs;  //The component input is set up.
 	bool						mbGame;  //The game is set up.
 	bool						mbExit;  //The window stops at the next tick.
+	bool						mbQuitting;  //The song is fading out, after which the window stops.
 	int32						miSnapshotTicks;  //Ticks until the snapshot is saved, -1 once it has been or if none is asked for.
 
 public:
 	void	Init(void);
-	bool	Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
+	bool	Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
 	void	Class(void) override;
 	void	Free(void) override;
 
@@ -90,8 +103,11 @@ public:
 	void	Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMilliseconds);
 
 	void	EscapeAction(SComponentInputEvent* psEvent);
+	bool	ApproveClose(void);
+	void	Quit(void);
 
 protected:
+	void	ReadProgramFiles(void);
 	void	Play(int64 iMilliseconds);
 	void	Snapshot(Ptr<CWindow> pWindow);
 };
@@ -99,7 +115,7 @@ protected:
 
 void	InitIntoOblivionGlobals(void);
 void	KillIntoOblivionGlobals(void);
-bool	RunIntoOblivionApp(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
+bool	RunIntoOblivionApp(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
 
 
 #endif // __INTO_OBLIVION_APP_H__

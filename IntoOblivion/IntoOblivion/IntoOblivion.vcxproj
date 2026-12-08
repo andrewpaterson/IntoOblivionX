@@ -172,6 +172,12 @@
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\RenderLib\RenderLib.vcxproj">
       <Project>{b3f6d2a8-5c41-4e97-9a0d-2e8c7b154f63}</Project>
     </ProjectReference>
+    <ProjectReference Include="..\..\..\CommonLibraries\Libraries\ThreadLib\ThreadLib.vcxproj">
+      <Project>{7269d64f-994a-4233-9add-bad415a07b64}</Project>
+    </ProjectReference>
+    <ProjectReference Include="..\..\..\CommonLibraries\Libraries\WinWaveoutLib\WinWaveoutLib.vcxproj">
+      <Project>{87232af3-6cd2-49fb-b028-7aa7547f99f2}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\..\..\CommonLibraries\Libraries\VulkanLib\VulkanLib.vcxproj">
       <Project>{6f1c2e9a-4b7d-4c3e-9a51-0d8e7b2f4c16}</Project>
     </ProjectReference>

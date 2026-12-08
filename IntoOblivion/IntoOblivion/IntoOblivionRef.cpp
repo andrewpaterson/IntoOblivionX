@@ -56,7 +56,7 @@ int __cdecl main(void)
 		pNativeFactory->SetScreenArea(&cScreen);
 
 		cRefInput.Init();
-		bResult = RunIntoOblivionApp(&pNativeFactory, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml");
+		bResult = RunIntoOblivionApp(&pNativeFactory, NULL, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml");
 		cRefInput.Kill();
 
 		ORoot()->Remove(pNativeFactory);

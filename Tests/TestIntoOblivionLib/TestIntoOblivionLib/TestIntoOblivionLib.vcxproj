@@ -101,6 +101,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="TestIntoOblivionLib.cpp" />
+    <ClCompile Include="TestIOXAudio.cpp" />
     <ClCompile Include="TestIOXGame.cpp" />
     <ClCompile Include="TestIOXHud.cpp" />
     <ClCompile Include="TestIOXScene.cpp" />

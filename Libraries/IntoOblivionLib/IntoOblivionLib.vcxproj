@@ -72,6 +72,7 @@
     <IncludePath Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)..\..\..\CommonLibraries\ThirdParty\Vulkan-Headers\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemGroup>
+    <ClCompile Include="IOXAudio.cpp" />
     <ClCompile Include="IOXBlades.cpp" />
     <ClCompile Include="IOXBoss.cpp" />
     <ClCompile Include="IOXBullets.cpp" />
@@ -82,6 +83,7 @@
     <ClCompile Include="IOXEnemy.cpp" />
     <ClCompile Include="IOXGame.cpp" />
     <ClCompile Include="IOXHud.cpp" />
+    <ClCompile Include="IOXInput.cpp" />
     <ClCompile Include="IOXLasers.cpp" />
     <ClCompile Include="IOXLevel.cpp" />
     <ClCompile Include="IOXLevelCollision.cpp" />
@@ -97,6 +99,7 @@
     <ClCompile Include="IOXTurrets.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="IOXAudio.h" />
     <ClInclude Include="IOXBlades.h" />
     <ClInclude Include="IOXBoss.h" />
     <ClInclude Include="IOXBullets.h" />
@@ -107,6 +110,7 @@
     <ClInclude Include="IOXEnemy.h" />
     <ClInclude Include="IOXGame.h" />
     <ClInclude Include="IOXHud.h" />
+    <ClInclude Include="IOXInput.h" />
     <ClInclude Include="IOXLasers.h" />
     <ClInclude Include="IOXLevel.h" />
     <ClInclude Include="IOXLevelCollision.h" />

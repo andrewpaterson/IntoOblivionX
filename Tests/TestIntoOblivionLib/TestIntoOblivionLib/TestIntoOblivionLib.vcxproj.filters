@@ -12,6 +12,9 @@
     <ClCompile Include="TestIntoOblivionLib.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestIOXAudio.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="TestIOXGame.cpp">
       <Filter>Source</Filter>
     </ClCompile>

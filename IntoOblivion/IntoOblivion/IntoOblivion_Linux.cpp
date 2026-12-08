@@ -24,6 +24,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "X11Lib/X11WindowFactory.h"
 #include "X11Lib/X11Input.h"
+#include "PulseAudioLib/PulseAudioSoundFactory.h"
 #include "VulkanWindowLib/VulkanX11WindowFactory.h"
 #include "IntoOblivionApp.h"
 
@@ -53,23 +54,28 @@ int main(int argc, char* argv[])
 	}
 
 	{
-		Ptr<CX11WindowFactory>	pNativeFactory;
-		CX11Input				cX11Input;
+		Ptr<CX11WindowFactory>			pNativeFactory;
+		Ptr<CPulseAudioSoundFactory>	pSoundFactory;
+		CX11Input						cX11Input;
 
 		//Rooted while the game runs.  Its windows hold it too, so it's freed after the last of them.
 		pNativeFactory = CreateVulkanOrX11WindowFactory(bVulkan, &gcMemoryAllocator, (const char*)NULL);
 		ORoot()->Add(pNativeFactory);
+		pSoundFactory = OMalloc<CPulseAudioSoundFactory>(&gcMemoryAllocator);
+		ORoot()->Add(pSoundFactory);
 		bResult = pNativeFactory->IsOpen();
 		if (bResult)
 		{
 			cX11Input.Init();
 			pNativeFactory->SetInput(&cX11Input);
 
-			bResult = RunIntoOblivionApp(&pNativeFactory, &cX11Input, "../../../CommonLibraries/Libraries/WinInputLib/xml");
+			bResult = RunIntoOblivionApp(&pNativeFactory, &pSoundFactory, &cX11Input, "../../../CommonLibraries/Libraries/WinInputLib/xml");
 
 			pNativeFactory->SetInput(NULL);
 			cX11Input.Kill();
 		}
+		ORoot()->Remove(pSoundFactory);
+		pSoundFactory = NULL;
 		ORoot()->Remove(pNativeFactory);
 		pNativeFactory = NULL;
 	}

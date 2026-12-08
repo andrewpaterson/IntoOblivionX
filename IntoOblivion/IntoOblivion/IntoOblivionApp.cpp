@@ -30,6 +30,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Objects.h"
 #include "SupportLib/ColourARGB32.h"
 #include "SupportLib/PNGWriter.h"
+#include "ThreadLib/ProcessFork.h"
 #include "WindowLib/ClearCanvasDraw.h"
 #include "IntoOblivionTick.h"
 #include "IntoOblivionApp.h"
@@ -54,6 +55,9 @@ void CIntoOblivionApp::Init(void)
 	mbInputs = false;
 	mbGame = false;
 	mbExit = false;
+	mbQuitting = false;
+	mcInput.Init();
+	mszScoreFile.Init();
 	miSnapshotTicks = (getenv(IOX_SNAPSHOT_VARIABLE) != NULL) ? INTO_OBLIVION_SNAPSHOT_TICKS : -1;
 
 	PostInit();
@@ -62,30 +66,38 @@ void CIntoOblivionApp::Init(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The window, the level in it and its input.  The devices are described
-// by the XML in szInputDirectory; pcNativeInput (the platform's keyboard
-// and mouse) is added to them.  Run fails if anything here did.  Call it
+// The window, the level in it, its sound and its input.  The devices are
+// described by the XML in szInputDirectory; pcNativeInput (the platform's
+// keyboard and mouse) is added to them.  pcSoundFactory gives the window
+// its sound mixer; NULL for no sound.  Run fails if anything here did.  Call it
 // once the app is in the root, so that what is made here is built under
 // the root rather than as an unrooted graph.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
+bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
 {
 	const char*		szSnapshotX;
 	ARGB32			sBlack;
 	uint32			uiSeed;
 
 	sBlack = Set32BitColour((uint8)0, (uint8)0, (uint8)0);
-	mpWindow = OMalloc<CWindow>("Into Oblivion", pcNativeFactory, OMalloc<CIntoOblivionTick>(this), OMalloc<CClearCanvasDraw>(sBlack), CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
+	mpWindow = OMalloc<CWindow>("Into Oblivion", pcNativeFactory, pcSoundFactory, OMalloc<CIntoOblivionTick>(this), OMalloc<CClearCanvasDraw>(sBlack), CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
 	mpWindow->SetContinuous(true);
+	mpWindow->SetCloseApprover(this, &CIntoOblivionApp::ApproveClose);
 
 	uiSeed = (miSnapshotTicks >= 0) ? INTO_OBLIVION_SNAPSHOT_SEED : (uint32)time(NULL);
 	mcGame.Init(uiSeed);
 	mbGame = true;
 	mpScene = OMalloc<CIOXScene>();
-	mbValid = mcGame.Read(INTO_OBLIVION_MESH_DIRECTORY) && mpScene->Read(INTO_OBLIVION_MESH_DIRECTORY, INTO_OBLIVION_TEXTURE_DIRECTORY);
+	mpAudio = OMalloc<CIOXAudio>(mpWindow->GetSoundMixer());
+	mbValid = mcGame.Read(INTO_OBLIVION_MESH_DIRECTORY) && mpScene->Read(INTO_OBLIVION_MESH_DIRECTORY, INTO_OBLIVION_TEXTURE_DIRECTORY) &&
+			  mpAudio->Read(INTO_OBLIVION_SOUND_DIRECTORY, INTO_OBLIVION_MUSIC_DIRECTORY);
 	if (mbValid)
 	{
+		if (miSnapshotTicks < 0)
+		{
+			ReadProgramFiles();
+		}
 		szSnapshotX = getenv(IOX_SNAPSHOT_X_VARIABLE);
 		if ((miSnapshotTicks >= 0) && (szSnapshotX != NULL))
 		{
@@ -115,6 +127,7 @@ bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput
 		mbInputs = true;
 		mcComponentInput.AddKeyboards();
 		mcComponentInput.AddMice();
+		mcComponentInput.AddGamepads();
 		mpWindow->SetComponentInput(&mcComponentInput);
 
 		mpWindow->SetWindowSize(INTO_OBLIVION_WIDTH, INTO_OBLIVION_HEIGHT);
@@ -140,10 +153,14 @@ void CIntoOblivionApp::Class(void)
 	M_Pointer(mpInput);
 	M_Pointer(mpInputSource);
 	U_Data(CComponentInput, mcComponentInput);
+	U_Unknown(CIOXInput, mcInput);
+	M_Pointer(mpAudio);
+	U_Unknown(CChars, mszScoreFile);
 	U_Bool(mbValid);
 	U_Bool(mbInputs);
 	U_Bool(mbGame);
 	U_Bool(mbExit);
+	U_Bool(mbQuitting);
 	U_Int32(miSnapshotTicks);
 }
 
@@ -164,6 +181,52 @@ void CIntoOblivionApp::Free(void)
 	{
 		mcGame.Kill();
 	}
+	mszScoreFile.Kill();
+	mcInput.Kill();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// cheat.txt and score.dat beside the program: cheats are allowed if
+// cheat.txt is there, and the high score is read from score.dat (it's
+// written there when it changes).
+//
+//////////////////////////////////////////////////////////////////////////
+void CIntoOblivionApp::ReadProgramFiles(void)
+{
+	CFileUtil	cFileUtil;
+	CChars		szProgram;
+	CChars		szDirectory;
+	CChars		szName;
+	CChars		szCheatFile;
+
+	szProgram.Init();
+	if (GetThisExecutable(&szProgram))
+	{
+		szName.Init();
+		szDirectory.Init();
+		cFileUtil.SplitPath(szProgram.Text(), &szName, &szDirectory);
+
+		szCheatFile.Init(szDirectory);
+		cFileUtil.AppendToPath(&szCheatFile, INTO_OBLIVION_CHEAT_FILE);
+		if (cFileUtil.Exists(szCheatFile.Text()))
+		{
+			mcGame.AllowCheats();
+		}
+		szCheatFile.Kill();
+
+		mszScoreFile.Set(szDirectory);
+		cFileUtil.AppendToPath(&mszScoreFile, INTO_OBLIVION_SCORE_FILE);
+		if (cFileUtil.Exists(mszScoreFile.Text()))
+		{
+			mcGame.LoadHighScore(mszScoreFile.Text());
+		}
+
+		szDirectory.Kill();
+		szName.Kill();
+	}
+	szProgram.Kill();
 }
 
 
@@ -211,7 +274,8 @@ bool CIntoOblivionApp::Run(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The window's tick: the game goes on by the time that's passed, unless
-// a snapshot is waited for.
+// a snapshot is waited for or it's quitting, when only the song's fade
+// goes on.
 //
 //////////////////////////////////////////////////////////////////////////
 void CIntoOblivionApp::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMilliseconds)
@@ -219,6 +283,11 @@ void CIntoOblivionApp::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillisecond
 	if (miSnapshotTicks >= 0)
 	{
 		Snapshot(pWindow);
+	}
+	else if (mbQuitting)
+	{
+		mpAudio->Update(NULL, (float32)iUpdateTimeInMilliseconds / 1000.0f);
+		mbExit = mbExit || mpAudio->IsQuiet();
 	}
 	else
 	{
@@ -233,14 +302,30 @@ void CIntoOblivionApp::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillisecond
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The game advanced by iMilliseconds (CIOXGame::Advance plays a long
-// pause as a short one), and the scene made to show it.
+// The game's controls from the keys and pads, the game advanced by
+// iMilliseconds (CIOXGame::Advance plays a long pause as a short one),
+// the scene made to show it and its sounds played.  A new high score is
+// saved.
 //
 //////////////////////////////////////////////////////////////////////////
 void CIntoOblivionApp::Play(int64 iMilliseconds)
 {
-	mcGame.Advance((float32)iMilliseconds / 1000.0f);
+	SIOXInputState	sInput;
+	float32			fSeconds;
+
+	fSeconds = (float32)iMilliseconds / 1000.0f;
+	sInput.Init();
+	sInput.Read(&mcComponentInput);
+	mcInput.Fill(mcGame.GetControls(), &sInput);
+
+	mcGame.Advance(fSeconds);
 	mpScene->Update(&mcGame);
+	mpAudio->Update(mcGame.GetSounds(), fSeconds);
+	if (mcGame.mbHighScoreChanged && !mszScoreFile.Empty())
+	{
+		mcGame.SaveHighScore(mszScoreFile.Text());
+		mcGame.mbHighScoreChanged = false;
+	}
 	mpDraw->Redraw();
 }
 
@@ -277,7 +362,40 @@ void CIntoOblivionApp::Snapshot(Ptr<CWindow> pWindow)
 //////////////////////////////////////////////////////////////////////////
 void CIntoOblivionApp::EscapeAction(SComponentInputEvent* psEvent)
 {
-	mbExit = true;
+	Quit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The close button or Alt+F4: it closes once the song has faded out.
+//
+//////////////////////////////////////////////////////////////////////////
+bool CIntoOblivionApp::ApproveClose(void)
+{
+	if (mpAudio.IsNull() || mpAudio->IsQuiet())
+	{
+		return true;
+	}
+	Quit();
+	return false;
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The game stops and the song fades out; then the window stops.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIntoOblivionApp::Quit(void)
+{
+	if (mpAudio.IsNull())
+	{
+		mbExit = true;
+		return;
+	}
+	mbQuitting = true;
+	mpAudio->Quit();
 }
 
 
@@ -319,14 +437,14 @@ void KillIntoOblivionGlobals(void)
 // WinInputLib's XML device descriptions.
 //
 //////////////////////////////////////////////////////////////////////////
-bool RunIntoOblivionApp(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
+bool RunIntoOblivionApp(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
 {
 	Ptr<CIntoOblivionApp>	pApp;
 	bool					bResult;
 
 	pApp = OMalloc<CIntoOblivionApp>();
 	ORoot()->Add(pApp);
-	bResult = pApp->Setup(pcNativeFactory, pcNativeInput, szInputDirectory);
+	bResult = pApp->Setup(pcNativeFactory, pcSoundFactory, pcNativeInput, szInputDirectory);
 	bResult = bResult && pApp->Run();
 	ORoot()->Remove(pApp);
 	pApp = NULL;
