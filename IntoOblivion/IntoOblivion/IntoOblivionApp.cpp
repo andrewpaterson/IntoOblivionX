@@ -281,8 +281,8 @@ bool CIntoOblivionApp::Run(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // The window's tick: the game goes on by the time that's passed, unless
-// a snapshot is waited for or it's quitting, when only the song's fade
-// goes on.
+// a snapshot is waited for.  Quitting, it plays on without the keys or
+// pads under the song's fade, and the window stops once that's quiet.
 //
 //////////////////////////////////////////////////////////////////////////
 void CIntoOblivionApp::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMilliseconds)
@@ -291,14 +291,10 @@ void CIntoOblivionApp::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillisecond
 	{
 		Snapshot(pWindow);
 	}
-	else if (mbQuitting)
-	{
-		mpAudio->Update(NULL, (float32)iUpdateTimeInMilliseconds / 1000.0f);
-		mbExit = mbExit || mpAudio->IsQuiet();
-	}
 	else
 	{
 		Play(iUpdateTimeInMilliseconds);
+		mbExit = mbExit || (mbQuitting && mpAudio->IsQuiet());
 	}
 	if (mbExit)
 	{
@@ -309,10 +305,10 @@ void CIntoOblivionApp::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillisecond
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The game's controls from the keys and pads, the game advanced by
-// iMilliseconds (CIOXGame::Advance plays a long pause as a short one),
-// the scene made to show it and its sounds played.  A new high score is
-// saved.
+// The game's controls from the keys and pads (none while quitting), the
+// game advanced by iMilliseconds (CIOXGame::Advance plays a long pause as
+// a short one), the scene made to show it and its sounds played (CIOXAudio
+// starts none while quitting).  A new high score is saved.
 //
 //////////////////////////////////////////////////////////////////////////
 void CIntoOblivionApp::Play(int64 iMilliseconds)
@@ -321,9 +317,16 @@ void CIntoOblivionApp::Play(int64 iMilliseconds)
 	float32			fSeconds;
 
 	fSeconds = (float32)iMilliseconds / 1000.0f;
-	sInput.Init();
-	sInput.Read(&mcComponentInput);
-	mcInput.Fill(mcGame.GetControls(), &sInput);
+	if (mbQuitting)
+	{
+		mcGame.GetControls()->Init();
+	}
+	else
+	{
+		sInput.Init();
+		sInput.Read(&mcComponentInput);
+		mcInput.Fill(mcGame.GetControls(), &sInput);
+	}
 
 	mcGame.Advance(fSeconds);
 	mpScene->Update(&mcGame);
@@ -391,7 +394,8 @@ bool CIntoOblivionApp::ApproveClose(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The game stops and the song fades out; then the window stops.
+// The keys and pads stop and the song fades out while the game plays on;
+// then the window stops.
 //
 //////////////////////////////////////////////////////////////////////////
 void CIntoOblivionApp::Quit(void)

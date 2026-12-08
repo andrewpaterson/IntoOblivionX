@@ -43,7 +43,7 @@ struct SIOXInputState
 	bool	bPadUp;
 	bool	bPadDown;
 	bool	bPadFire;  //A.
-	bool	bPadButton;  //Any of its buttons, the D-pad's and triggers too.
+	bool	bPadStart;  //A or Start.
 
 	void	Init(void);
 	void	Read(CComponentInput* pcInput);
@@ -52,7 +52,8 @@ struct SIOXInputState
 
 //Fills the game's controls from the keys and the pad each tick, as PlayerControl and RunDemo did.  The pad's stick
 //moves the player, its D-pad overrides that, and the arrow keys override both, one axis at a time.  Right Control
-//fires as it goes down and starts a game as it comes up; A fires as it goes down; any pad button held starts a game.
+//fires as it goes down and starts a game as it comes up; A fires as it goes down; A or Start going down starts a game
+//(one held since the last game ended doesn't).
 //F1 is a press too; space and enter are held.  A press is kept until the game takes it, so none is lost between steps.
 class CIOXInput
 {

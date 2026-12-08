@@ -22,17 +22,6 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "IOXInput.h"
 
 
-#define IOX_INPUT_TRIGGER_DOWN		0.5f	//How far a trigger is pulled to count as a button.
-
-
-static const char*	gaszIOXPadButtons[] =
-{
-	"Gamepad A", "Gamepad B", "Gamepad X", "Gamepad Y", "Gamepad Up", "Gamepad Down", "Gamepad Left", "Gamepad Right",
-	"Gamepad Start", "Gamepad Back", "Gamepad Left Stick Button", "Gamepad Right Stick Button", "Gamepad Left Bumper",
-	"Gamepad Right Bumper", NULL
-};
-
-
 //////////////////////////////////////////////////////////////////////////
 //
 // Nothing pressed.
@@ -51,8 +40,6 @@ void SIOXInputState::Init(void)
 //////////////////////////////////////////////////////////////////////////
 void SIOXInputState::Read(CComponentInput* pcInput)
 {
-	size	i;
-
 	bLeft = pcInput->IsSourceDown("Cursor Left");
 	bRight = pcInput->IsSourceDown("Cursor Right");
 	bUp = pcInput->IsSourceDown("Cursor Up");
@@ -69,12 +56,7 @@ void SIOXInputState::Read(CComponentInput* pcInput)
 	bPadUp = pcInput->IsSourceDown("Gamepad Up");
 	bPadDown = pcInput->IsSourceDown("Gamepad Down");
 	bPadFire = pcInput->IsSourceDown("Gamepad A");
-
-	bPadButton = (pcInput->GetSourceValue("Gamepad Left Trigger") >= IOX_INPUT_TRIGGER_DOWN) || (pcInput->GetSourceValue("Gamepad Right Trigger") >= IOX_INPUT_TRIGGER_DOWN);
-	for (i = 0; (gaszIOXPadButtons[i] != NULL) && !bPadButton; i++)
-	{
-		bPadButton = pcInput->IsSourceDown(gaszIOXPadButtons[i]);
-	}
+	bPadStart = bPadFire || pcInput->IsSourceDown("Gamepad Start");
 }
 
 
@@ -150,7 +132,7 @@ void CIOXInput::Fill(SIOXControls* psControls, SIOXInputState* psNow)
 	{
 		psControls->bFire = true;
 	}
-	if ((!psNow->bFire && msLast.bFire) || psNow->bPadButton)
+	if ((!psNow->bFire && msLast.bFire) || (psNow->bPadStart && !msLast.bPadStart))
 	{
 		psControls->bStart = true;
 	}

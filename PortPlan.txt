@@ -343,11 +343,12 @@ that repository's rules: a design page for what's new, and the sweep before comm
     cross-faded linearly by SetVolume each tick, a song asked for during a fade waiting for it (SoundManager's
     queue); Quit fades out over 1 s after any fade (SoundKill).  CIOXInput (IOXInput.h) fills SIOXControls from
     SIOXInputState, which CComponentInput's IsSourceDown/GetSourceAxis read by friendly name: stick, D-pad over it,
-    arrows over both, an axis at a time; Right Control fires going down and starts coming up; A fires going down; any
-    pad button held starts (PlayerControl and RunDemo).  The app gives the window a WinWaveout (Windows) or PulseAudio
+    arrows over both, an axis at a time; Right Control fires going down and starts coming up; A fires going down; A
+    or Start going down starts (question 18's answer; 2003 started on any button held).  The app gives the window a WinWaveout (Windows) or PulseAudio
     (Linux) sound factory, reads cheat.txt and score.dat beside the program (ThreadLib's GetThisExecutable; not in a
     snapshot) and saves score.dat when mbHighScoreChanged.  Escape, Alt+F4 and the close button (SetCloseApprover)
-    stop the game and fade the song out, then close: about 1.25 s, checked.  Quitting showed a Vulkan error, the
+    stop the keys and pads and fade the song out while the game plays on (question 18's answer), then close: about
+    1.25 s, checked.  Quitting showed a Vulkan error, the
     last frame never sent when a tick stops the window: fixed in CommonLibraries (Window.cpp, CWindow::Show), its
     suites passing.  TestIOXAudio drives the voices without a mixer and through one with no device.  Not yet built
     on Linux (step 12).
@@ -560,3 +561,6 @@ Questions
     triggers too (2003's IsAnyButtonPressed), so a held button starts the next game straight after game over, as
     2003; effects and songs play at full volume (2003's defaults were 1); while the song fades out on quitting the
     game stands still and the window stays drawn.
+    ANSWERED 2026-12-08: (a), any gamepad, as built.  Of the smaller choices the volumes stay; the other two changed
+    and are built: only A or Start going down starts a game (a button held since game over doesn't, nor the D-pad,
+    triggers or other buttons), and while quitting the game plays on, without the keys or pads, under the fade.

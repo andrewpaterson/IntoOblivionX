@@ -360,8 +360,9 @@ void TestIOXInputMove(void)
 //////////////////////////////////////////////////////////////////////////
 //
 // Right Control fires as it goes down and starts as it comes up; A fires
-// as it goes down; any pad button held starts.  F1 is a press, space and
-// enter are held.  A press stays until the game takes it.
+// as it goes down; A or Start going down starts, held it doesn't again.
+// F1 is a press, space and enter are held.  A press stays until the game
+// takes it.
 //
 //////////////////////////////////////////////////////////////////////////
 void TestIOXInputPresses(void)
@@ -394,14 +395,24 @@ void TestIOXInputPresses(void)
 	cInput.Fill(&sControls, &sState);
 	AssertFalse(sControls.bStart);
 
-	//A fires as it goes down; any button held, A too, starts.
+	//A fires and starts as it goes down; held, neither comes again.
 	sState.bPadFire = true;
-	sState.bPadButton = true;
+	sState.bPadStart = true;
 	cInput.Fill(&sControls, &sState);
 	AssertTrue(sControls.bFire);
 	AssertTrue(sControls.bStart);
 	sControls.bFire = false;
 	sControls.bStart = false;
+	cInput.Fill(&sControls, &sState);
+	AssertFalse(sControls.bFire);
+	AssertFalse(sControls.bStart);
+
+	//Start going down starts without firing.
+	sState.bPadFire = false;
+	sState.bPadStart = false;
+	cInput.Fill(&sControls, &sState);
+	AssertFalse(sControls.bStart);
+	sState.bPadStart = true;
 	cInput.Fill(&sControls, &sState);
 	AssertFalse(sControls.bFire);
 	AssertTrue(sControls.bStart);
