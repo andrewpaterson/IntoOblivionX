@@ -218,8 +218,8 @@ that repository's rules: a design page for what's new, and the sweep before comm
    - Textures as PNGs in Data\Textures, made by a small Tools\ConvertTextures program, which the README names.
    - The WAVs in Data\Sounds and the XMs in Data\Music, byte for byte.
    - LevelOneCollisiona.DRG removed (a duplicate).
-   DONE 2026-12-08 (d63f2c8).  LevelOneCollisiona.DRG turned out not to be a copy but another collision mesh, which
-   the game never loads; it was removed all the same (question 9).
+   DONE 2026-12-08 (d63f2c8).  LevelOneCollisiona.DRG turned out not to be a byte copy: it is the same stage
+   boundary placed elsewhere, which the game never loads; it was removed all the same (question 9).
 
 3. CommonLibraries: the XM player.  SupportLib's LoadXM and CXMSong / CXMPlayer, beside CModPlayer and in its manner
    (fixed-point mixer, Render into int16).  It covers everything both songs use: instruments, sample maps, volume and
@@ -246,14 +246,35 @@ that repository's rules: a design page for what's new, and the sweep before comm
 4. CommonLibraries: particles that age.  A particle's colour can change each frame and be seen on Vulkan and on the
    rasteriser.  A particle can show one cell of a strip (a UV rectangle), for the explosion's 8 frames.  Alpha and
    additive particles as now.  Tests in TestRasterLib and TestVulkanLib.
+   DONE 2026-12-08 (CommonLibraries be5d1393f).  CSceneParticles' mafCells gives each particle a UV rectangle (left,
+   top, right, bottom) of its material's image, for a strip of frames; not kept in scene files.  The rasteriser makes
+   its squares each frame, so it sees new colours and cells as it is; Vulkan's kept particle mesh now writes its
+   colours and UVs each frame as it moves its corners (MakeParticleLooks, CVulkanRenderMesh::RecolourCorners).
+   Vulkan samples with linear filtering, so a strip's cells want a texel of space between them.  TestRasterLib's
+   TestRasterFrameParticlesAge and TestVulkanLib's strip, and kept frames drawn like new ones after colours,
+   intensities and cells change, pass in Release x64 (MSVC).
 
 5. CommonLibraries: a stick's value now.  CWindowInputSource gives an axis's current value as IsDown gives a key's,
    with the gamepad description's dead zone, so the game reads the left stick each step.
+   DONE 2026-12-08 (CommonLibraries 945d4d74f).  CWindowInputSource::GetValue gives how far a source is pushed now:
+   0 inside the dead zone, then 0 at its edge to 1 all the way, at rest while forgotten as IsDown's keys are.
+   GetAxis is one direction less the other, as a gamepad describes each half of a stick as a source of its own.
+   CComponentInput::GetSourceValue and GetSourceAxis read them by friendly name ("Gamepad Left Stick Left" and
+   "...Right"), the most across devices.  The descriptions have no dead zone, so the caller gives one, 0.1 unless it
+   says (question 12).  XInputStdGamepad.xml's stick halves now read 0 with the stick on the other side; before, a
+   half kept its last value when the stick jumped across.  TestWindowLib passes in Release x64 (MSVC).
 
 6. CommonLibraries: instances that come and go (question 6).  CInstance::Show and Hide, honoured by RenderLib's
    CRenderScene for Vulkan and the rasteriser; CScene::AddInstance and RemoveInstance with spares kept per mesh.
    Tests in TestSupportLib, TestRasterLib and TestVulkanLib (a hidden instance isn't drawn; adding after removing
    makes no object).  Then StarControlRedux's Battle moves onto them, TestBattleLib rerun.
+   DONE 2026-12-08 (CommonLibraries ffc3b04ad, StarControlRedux 462a83c).  As question 6 says, with one change
+   (question 13): RemoveInstance hides the instance and leaves it in mapInstances as a spare of its mesh
+   (CSceneSpares), so a mesh's render mesh isn't let go when its last instance goes.  An instance not made by
+   AddInstance leaves the scene.  The frames skip hidden instances; CRenderScene still makes their meshes.
+   CBattleInstances stays as a few lines (Place moves the next shown or adds one, End removes the rest), as Battle
+   builds its scene from the battle each step.  TestSupportLib, TestRasterLib, TestVulkanLib and TestBattleLib pass in
+   Release x64 (MSVC).
 
 7. The game, with no window: IntoOblivionLib and its tests, kind by kind.  Every kind is ported from its .cpp with its
    numbers, then tested by stepping it.
@@ -398,8 +419,12 @@ Questions
    Recommended: yes.
    ANSWERED 2026-12-08: yes, laid out as "The shape of the port" says.
 
-9. LevelOneCollisiona.DRG (step 2).  The plan called it a duplicate; it is another collision mesh, which the game
-   never loads.  It was removed with step 2 (d63f2c8).
+9. LevelOneCollisiona.DRG (step 2).  The plan called it a duplicate.  It is the stage boundary, the same 574-vertex
+   outline as LevelOneCollision.DRG, but turned a quarter about y and moved: LevelOneCollision's x runs along its -z,
+   its depth (z -80 to 0) is its x (-40 to 40), and it sits 16.9 lower.  So it is the boundary as it was before it was
+   placed with the level.  The game loads only LevelOneCollision.drg (IntoOblivion.cpp:1284), which is converted and
+   kept in Data\Meshes; that is the boundary step 7's IOXLevelCollision is made from.  The other was removed with
+   step 2 (d63f2c8).
    a. (Recommended) Leave it removed: the game doesn't use it, and git keeps it.
    b. Put it back in Data, unused.
 
@@ -411,3 +436,17 @@ Questions
     repository isn't in the website's sources, but its README already has rows for Data and Tools.
     a. (Recommended) Keep to the rule here too: every file a project item, test data, or a README row.
     b. Don't apply it to IntoOblivionX.
+
+12. A stick's dead zone (step 5).  The device descriptions (WinInputLib's XInputStdGamepad.xml and the rest) have no
+    dead zone, so the caller gives one: GetValue, GetAxis and CComponentInput's GetSourceValue and GetSourceAxis take
+    fDeadZone, by default WINDOW_INPUT_DEAD_ZONE (0.1, the chord evaluator's).  IOX2021 used 5%.
+    a. (Recommended) Keep it with the caller: IOX passes 0.05 to keep its feel; other games take the default.
+    b. Add a <DeadZone> to the descriptions, per source or per device, and use it where the caller gives none.
+
+13. Where a removed instance goes (step 6).  The plan said RemoveInstance takes it out of the scene and keeps it as
+    a spare.  It is built instead to hide it and leave it in mapInstances, kept as a spare of its mesh.  Taken out,
+    a mesh whose instances were all removed (the last bullet gone) would no longer be used, so CRenderScene would let
+    its render mesh go and make it again for the next bullet; left in, hidden, it is kept.  The cost: hidden spares
+    are walked each paint (and skipped), and a scene file written then holds them, shown.
+    a. (Recommended) Keep it as built.
+    b. Take removed instances out, and have CRenderScene keep a mesh some other way (a spare counts as a use).
