@@ -1,0 +1,102 @@
+/** ---------------- COPYRIGHT NOTICE, DISCLAIMER, and LICENSE ------------- **
+
+Copyright (c) 2026 Andrew Paterson
+
+This file is part of The Codaphela Project: Into Oblivion X
+
+Into Oblivion X is free software: you can redistribute it and/or modify
+it under the terms of the GNU Lesser General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Into Oblivion X is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU Lesser General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
+
+** ------------------------------------------------------------------------ **/
+#ifndef __INTO_OBLIVION_APP_H__
+#define __INTO_OBLIVION_APP_H__
+#include "StandardLib/Object.h"
+#include "StandardLib/Pointer.h"
+#include "InputLib/Input.h"
+#include "InputLib/NativeInput.h"
+#include "WindowLib/Canvas.h"
+#include "WindowLib/ComponentInput.h"
+#include "WindowLib/GridContainer.h"
+#include "WindowLib/NativeWindowFactory.h"
+#include "WindowLib/Window.h"
+#include "WindowLib/WindowInputSource.h"
+#include "WindowLib/WindowTheme.h"
+#include "IntoOblivionLib/IOXScene.h"
+#include "IntoOblivionLib/IOXCanvasDraw.h"
+
+
+#define INTO_OBLIVION_WIDTH				640
+#define INTO_OBLIVION_HEIGHT			480
+#define INTO_OBLIVION_SCROLL_SPEED		25.0f	//Units a second: the 2003 demo's half a unit a fiftieth of a second.
+#define INTO_OBLIVION_LONGEST_TICK		100		//Milliseconds: a longer pause doesn't jump the level on.
+#define INTO_OBLIVION_SNAPSHOT_TICKS	10		//Ticks before IOX_SNAPSHOT's image is saved, so it has been laid out and drawn.
+
+#define INTO_OBLIVION_MESH_DIRECTORY	"../../Data/Meshes"
+
+
+//Into Oblivion in a window: the level scrolling by, as the game's attract mode shows it.  main makes it, adds it to the
+//root, runs it and removes it from the root.  Escape quits.
+//
+//The window is ticked as fast as it's painted, and each tick moves the eye along the level by the time that's passed,
+//back to the start once it reaches the end.
+//
+//From the environment: IOX_SNAPSHOT=file saves the window as a PNG there after a few ticks, with the eye standing at
+//IOX_SNAPSHOT_X (where the level starts if that isn't set), so it's the same picture every time; IOX_EXIT then closes
+//the window, which is how it's looked at on the reference screen (IntoOblivionRef).  IOX_NO_VULKAN has it drawn by the
+//rasteriser whatever the machine has.
+class CIntoOblivionApp : public CObject
+{
+CONSTRUCTABLE(CIntoOblivionApp);
+DESTRUCTABLE(CIntoOblivionApp);
+protected:
+	Ptr<CWindow>				mpWindow;
+	Ptr<CWindowTheme>			mpTheme;
+	Ptr<CGridContainer>			mpMain;
+	Ptr<CIOXScene>				mpScene;
+	Ptr<CIOXCanvasDraw>			mpDraw;
+	Ptr<CCanvas>				mpCanvas;
+	Ptr<CInput>					mpInput;
+	Ptr<CWindowInputSource>		mpInputSource;
+	CComponentInput				mcComponentInput;
+	bool						mbValid;
+	bool						mbInputs;  //The component input is set up.
+	bool						mbExit;  //The window stops at the next tick.
+	int32						miSnapshotTicks;  //Ticks until the snapshot is saved, -1 once it has been or if none is asked for.
+
+public:
+	void	Init(void);
+	bool	Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
+	void	Class(void) override;
+	void	Free(void) override;
+
+	bool	Save(CObjectWriter* pcFile) override;
+	bool	Load(CObjectReader* pcFile) override;
+
+	bool	Run(void);
+	void	Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMilliseconds);
+
+	void	EscapeAction(SComponentInputEvent* psEvent);
+
+protected:
+	void	Scroll(int64 iMilliseconds);
+	void	Snapshot(Ptr<CWindow> pWindow);
+};
+
+
+void	InitIntoOblivionGlobals(void);
+void	KillIntoOblivionGlobals(void);
+bool	RunIntoOblivionApp(CNativeWindowFactory* pcNativeFactory, CNativeInput* pcNativeInput, const char* szInputDirectory);
+
+
+#endif // __INTO_OBLIVION_APP_H__
+
