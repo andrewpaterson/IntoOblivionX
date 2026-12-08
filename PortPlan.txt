@@ -2,8 +2,8 @@ Into Oblivion X Port Plan
 =========================
 
 IOX2021 (D:\gameengine\IOX2021, the 2003 Retro Remakes entry as Justin Paver got it building in VS2019 in 2021) moved
-onto today's CommonLibraries, in this repository.  Planned 2026-12-08; nothing is built.  Every question at the
-end was answered on 2026-12-08 and the steps follow the answers; nothing is built until I say so.
+onto today's CommonLibraries, in this repository.  Planned 2026-12-08.  Every question at the end was answered on
+2026-12-08 and the steps follow the answers.  Steps 0 and 1 are done; each further step is built when I say so.
 
 
 What there is now
