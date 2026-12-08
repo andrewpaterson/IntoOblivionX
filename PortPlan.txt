@@ -492,12 +492,14 @@ Questions
     titles.
     a. (Recommended) Clear them, as built.
     b. Leave them, as 2003.
+    ANSWERED 2026-12-08: (a), clear them.
 
 15. Saving the high score (step 7).  The 2003 game saved score.dat on game over only, so a high score made by
     beating the boss was lost if the game was quit before a later game over.  The port saves it when either returns to
     the demo (CIOXGame::mbHighScoreChanged, which the app saves when set).
     a. (Recommended) Both, as built.
     b. Game over only, as 2003.
+    ANSWERED 2026-12-08: (a), both.
 
 16. Where score.dat goes (step 10).  The 2003 game wrote it in the working folder, which is wherever the game was
     started from.  cheat.txt is read from beside the program (as the plan says).
@@ -505,12 +507,14 @@ Questions
     b. The working folder, as 2003.
     c. The user's own application data folder (%APPDATA%\IntoOblivion, ~/.local/share/IntoOblivion): always
        writable, but not where a user would look.
+    ANSWERED 2026-12-08: (a), beside the program.
 
 17. The song after the boss's death (step 7).  The 2003 game kept the in-game song playing into the demo after the
     boss's death (it only went back to the theme after game over).  Built as 2003.
     a. (Recommended) Keep it as 2003.
     b. Cross-fade to the theme when the demo comes back.
+    ANSWERED 2026-12-08: (b), cross-fade to the theme; built (StepExit).
 
     Smaller choices made in step 7, kept unless you say otherwise: a dead player isn't hit by enemies; an enemy that
     is going is not moved before it is taken away; the boss's bombs fall from where the boss was when its cannon
-    went; killing the boss kills what's on the screen with score, as 2003.
+    went; killing the boss kills what's on the screen with score, as 2003.  ANSWERED 2026-12-08: all four kept.

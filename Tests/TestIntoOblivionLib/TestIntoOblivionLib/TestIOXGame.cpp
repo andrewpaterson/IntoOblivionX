@@ -742,7 +742,7 @@ void TestIOXGameBoss(void)
 	AssertFalse(cGame.mcBoss.mbSpawned);
 	AssertTrue(cGame.mcEffects.NumExplosions() > 0);
 
-	//The wreck explodes for 100 fiftieths, then after 300 the demo's back.
+	//The wreck explodes for 100 fiftieths, then after 300 the demo's back, with the theme.
 	for (i = 0; i < 719; i++)
 	{
 		cGame.Step();
@@ -750,6 +750,7 @@ void TestIOXGameBoss(void)
 	AssertInt(IOXGS_Exit, cGame.meState);
 	cGame.Step();
 	cGame.Step();
+	AssertInt(IOXSONG_Theme, cGame.GetSounds()->GetSong());
 	AssertInt(IOXGS_Demo, cGame.meState);
 	AssertTrue(cGame.mbHighScoreChanged);
 	AssertTrue(cGame.msPlayer.bDead);

@@ -388,6 +388,7 @@ void CIOXGame::StepExit(float32 fTime)
 		mbHighScoreChanged = true;
 		meState = IOXGS_Demo;
 		mcLevel.Start(IOX_DEMO_SPEED);
+		mcSounds.PlaySong(IOXSONG_Theme, 2.0f);  //The 2003 game kept the in-game song (question 17).
 		ClearAll();
 		return;
 	}
