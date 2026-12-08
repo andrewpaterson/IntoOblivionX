@@ -427,21 +427,27 @@ Questions
    step 2 (d63f2c8).
    a. (Recommended) Leave it removed: the game doesn't use it, and git keeps it.
    b. Put it back in Data, unused.
+   ANSWERED 2026-12-08: (a), leave it removed.
 
 10. The sweep.  CommonLibraries steps 3-6 each ran their own suites in Release x64 (MSVC) as they were built.
     a. (Recommended) One full sweep (Release x64, Release Win32, Debug x64) after step 6, covering all four steps.
     b. A full sweep after each step: about four times the hours, for what the targeted runs mostly cover.
+    ANSWERED 2026-12-08: (a).  Done after step 6: 76 items in 104 minutes, 7 failures, all fixed (CommonLibraries
+    dc3b86979 and the window-input session's e03980240, HCP65 17dce53, HCP65-IDE a68c759).  Later CommonLibraries
+    steps of the port run their own suites as they are built and one sweep after a batch.
 
 11. "Every tracked file says what it is" (CommonLibraries' rule, checked by the website's check_files.py).  This
     repository isn't in the website's sources, but its README already has rows for Data and Tools.
     a. (Recommended) Keep to the rule here too: every file a project item, test data, or a README row.
     b. Don't apply it to IntoOblivionX.
+    ANSWERED 2026-12-08: (a), the rule applies here.
 
 12. A stick's dead zone (step 5).  The device descriptions (WinInputLib's XInputStdGamepad.xml and the rest) have no
     dead zone, so the caller gives one: GetValue, GetAxis and CComponentInput's GetSourceValue and GetSourceAxis take
     fDeadZone, by default WINDOW_INPUT_DEAD_ZONE (0.1, the chord evaluator's).  IOX2021 used 5%.
     a. (Recommended) Keep it with the caller: IOX passes 0.05 to keep its feel; other games take the default.
     b. Add a <DeadZone> to the descriptions, per source or per device, and use it where the caller gives none.
+    ANSWERED 2026-12-08: (a), the caller's; IOX passes 0.05.
 
 13. Where a removed instance goes (step 6).  The plan said RemoveInstance takes it out of the scene and keeps it as
     a spare.  It is built instead to hide it and leave it in mapInstances, kept as a spare of its mesh.  Taken out,
@@ -450,3 +456,4 @@ Questions
     are walked each paint (and skipped), and a scene file written then holds them, shown.
     a. (Recommended) Keep it as built.
     b. Take removed instances out, and have CRenderScene keep a mesh some other way (a spare counts as a use).
+    ANSWERED 2026-12-08: (a), keep it as built.
