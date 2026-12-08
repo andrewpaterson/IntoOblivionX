@@ -31,28 +31,29 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/Window.h"
 #include "WindowLib/WindowInputSource.h"
 #include "WindowLib/WindowTheme.h"
+#include "IntoOblivionLib/IOXGame.h"
 #include "IntoOblivionLib/IOXScene.h"
 #include "IntoOblivionLib/IOXCanvasDraw.h"
 
 
 #define INTO_OBLIVION_WIDTH				640
 #define INTO_OBLIVION_HEIGHT			480
-#define INTO_OBLIVION_SCROLL_SPEED		25.0f	//Units a second: the 2003 demo's half a unit a fiftieth of a second.
-#define INTO_OBLIVION_LONGEST_TICK		100		//Milliseconds: a longer pause doesn't jump the level on.
+#define INTO_OBLIVION_SNAPSHOT_SEED		1		//The game's random seed for a snapshot, so it's the same picture every time.
 #define INTO_OBLIVION_SNAPSHOT_TICKS	10		//Ticks before IOX_SNAPSHOT's image is saved, so it has been laid out and drawn.
 
 #define INTO_OBLIVION_MESH_DIRECTORY	"../../Data/Meshes"
 #define INTO_OBLIVION_TEXTURE_DIRECTORY	"../../Data/Textures"
 
 
-//Into Oblivion in a window: the level scrolling by, as the game's attract mode shows it.  main makes it, adds it to the
+//Into Oblivion in a window: the game (CIOXGame) shown through its scene (CIOXScene).  main makes it, adds it to the
 //root, runs it and removes it from the root.  Escape quits.
 //
-//The window is ticked as fast as it's painted, and each tick moves the eye along the level by the time that's passed,
-//back to the start once it reaches the end.
+//The window is ticked as fast as it's painted, and each tick advances the game by the time that's passed and puts it
+//into the scene.  Until the keys and the gamepad are read (PortPlan.txt step 10) the game stays in its demo.
 //
-//From the environment: IOX_SNAPSHOT=file saves the window as a PNG there after a few ticks, with the eye standing at
-//IOX_SNAPSHOT_X (where the level starts if that isn't set), so it's the same picture every time; IOX_EXIT then closes
+//From the environment: IOX_SNAPSHOT=file saves the window as a PNG there after a few ticks, with the game not advanced
+//and the eye standing at IOX_SNAPSHOT_X (where the level starts if that isn't set), so it's the same picture every
+//time; IOX_EXIT then closes
 //the window, which is how it's looked at on the reference screen (IntoOblivionRef).  IOX_NO_VULKAN has it drawn by the
 //rasteriser whatever the machine has.
 class CIntoOblivionApp : public CObject
@@ -63,6 +64,7 @@ protected:
 	Ptr<CWindow>				mpWindow;
 	Ptr<CWindowTheme>			mpTheme;
 	Ptr<CGridContainer>			mpMain;
+	CIOXGame					mcGame;
 	Ptr<CIOXScene>				mpScene;
 	Ptr<CIOXCanvasDraw>			mpDraw;
 	Ptr<CCanvas>				mpCanvas;
@@ -71,6 +73,7 @@ protected:
 	CComponentInput				mcComponentInput;
 	bool						mbValid;
 	bool						mbInputs;  //The component input is set up.
+	bool						mbGame;  //The game is set up.
 	bool						mbExit;  //The window stops at the next tick.
 	int32						miSnapshotTicks;  //Ticks until the snapshot is saved, -1 once it has been or if none is asked for.
 
@@ -89,7 +92,7 @@ public:
 	void	EscapeAction(SComponentInputEvent* psEvent);
 
 protected:
-	void	Scroll(int64 iMilliseconds);
+	void	Play(int64 iMilliseconds);
 	void	Snapshot(Ptr<CWindow> pWindow);
 };
 

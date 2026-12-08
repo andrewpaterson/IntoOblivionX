@@ -316,8 +316,11 @@ that repository's rules: a design page for what's new, and the sweep before comm
    by its 2003 name and placed with the object's matrix (CIOXInstances, as Battle's); the boss is Boss.DRG's seven
    instances on their connections; sparks and explosions are additive particles over premultiplied copies of their
    pictures, the 2003 alpha as intensity (the billboards blended by alpha, and the pictures' alpha is their
-   brightness); the stars are particles at z -400, a 640x480 pixel each.  TestIOXSceneUpdate checks it.  Still to
-   do: the app calling Update, and frames compared with the 2021 build's.
+   brightness); the stars are particles at z -400, a 640x480 pixel each.  TestIOXSceneUpdate checks it.
+   The app now holds the CIOXGame, advances it each tick and calls Update, so it shows the demo with its stars (the
+   game can't be started until step 10 reads the keys).  Frames drawn by the rasteriser of the ship, its orbs, each
+   enemy, the bullets, an explosion and the boss with a bomb fallen look right.  Still to do: frames compared with the
+   2021 build's.
 
 9. The HUD and titles, on the canvas over the scene, from the PNGs, scaled from 640x480 as DrawInterface does: both
    interface panels, lives, score and high score in the digit font, the two title screens taking turns every 10 s.

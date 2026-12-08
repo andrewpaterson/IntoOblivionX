@@ -19,6 +19,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include <stdlib.h>
+#include <time.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/Logger.h"
 #include "BaseLib/TypeNames.h"
@@ -51,6 +52,7 @@ void CIntoOblivionApp::Init(void)
 
 	mbValid = false;
 	mbInputs = false;
+	mbGame = false;
 	mbExit = false;
 	miSnapshotTicks = (getenv(IOX_SNAPSHOT_VARIABLE) != NULL) ? INTO_OBLIVION_SNAPSHOT_TICKS : -1;
 
@@ -71,20 +73,25 @@ bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput
 {
 	const char*		szSnapshotX;
 	ARGB32			sBlack;
+	uint32			uiSeed;
 
 	sBlack = Set32BitColour((uint8)0, (uint8)0, (uint8)0);
 	mpWindow = OMalloc<CWindow>("Into Oblivion", pcNativeFactory, OMalloc<CIntoOblivionTick>(this), OMalloc<CClearCanvasDraw>(sBlack), CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
 	mpWindow->SetContinuous(true);
 
+	uiSeed = (miSnapshotTicks >= 0) ? INTO_OBLIVION_SNAPSHOT_SEED : (uint32)time(NULL);
+	mcGame.Init(uiSeed);
+	mbGame = true;
 	mpScene = OMalloc<CIOXScene>();
-	mbValid = mpScene->Read(INTO_OBLIVION_MESH_DIRECTORY, INTO_OBLIVION_TEXTURE_DIRECTORY);
+	mbValid = mcGame.Read(INTO_OBLIVION_MESH_DIRECTORY) && mpScene->Read(INTO_OBLIVION_MESH_DIRECTORY, INTO_OBLIVION_TEXTURE_DIRECTORY);
 	if (mbValid)
 	{
 		szSnapshotX = getenv(IOX_SNAPSHOT_X_VARIABLE);
 		if ((miSnapshotTicks >= 0) && (szSnapshotX != NULL))
 		{
-			mpScene->SetEyeX((float32)atof(szSnapshotX));
+			mcGame.mcLevel.SetX((float32)atof(szSnapshotX));
 		}
+		mpScene->Update(&mcGame);
 
 		//Nothing in the window is a widget, so the theme has no font: it only gives the scene its background.
 		mpTheme = OMalloc<CWindowTheme>(Ptr<CFont>());
@@ -126,6 +133,7 @@ void CIntoOblivionApp::Class(void)
 	M_Pointer(mpWindow);
 	M_Pointer(mpTheme);
 	M_Pointer(mpMain);
+	U_Unknown(CIOXGame, mcGame);
 	M_Pointer(mpScene);
 	M_Pointer(mpDraw);
 	M_Pointer(mpCanvas);
@@ -134,6 +142,7 @@ void CIntoOblivionApp::Class(void)
 	U_Data(CComponentInput, mcComponentInput);
 	U_Bool(mbValid);
 	U_Bool(mbInputs);
+	U_Bool(mbGame);
 	U_Bool(mbExit);
 	U_Int32(miSnapshotTicks);
 }
@@ -150,6 +159,10 @@ void CIntoOblivionApp::Free(void)
 	if (mbInputs)
 	{
 		mcComponentInput.Kill();
+	}
+	if (mbGame)
+	{
+		mcGame.Kill();
 	}
 }
 
@@ -197,7 +210,7 @@ bool CIntoOblivionApp::Run(void)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The window's tick: the eye moves on by the time that's passed, unless
+// The window's tick: the game goes on by the time that's passed, unless
 // a snapshot is waited for.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -209,7 +222,7 @@ void CIntoOblivionApp::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillisecond
 	}
 	else
 	{
-		Scroll(iUpdateTimeInMilliseconds);
+		Play(iUpdateTimeInMilliseconds);
 	}
 	if (mbExit)
 	{
@@ -220,24 +233,14 @@ void CIntoOblivionApp::Tick(Ptr<CWindow> pWindow, int64 iUpdateTimeInMillisecond
 
 //////////////////////////////////////////////////////////////////////////
 //
-// The eye along the level by iMilliseconds, at most
-// INTO_OBLIVION_LONGEST_TICK; from the end back to the start.
+// The game advanced by iMilliseconds (CIOXGame::Advance plays a long
+// pause as a short one), and the scene made to show it.
 //
 //////////////////////////////////////////////////////////////////////////
-void CIntoOblivionApp::Scroll(int64 iMilliseconds)
+void CIntoOblivionApp::Play(int64 iMilliseconds)
 {
-	float32	fX;
-
-	if (iMilliseconds > INTO_OBLIVION_LONGEST_TICK)
-	{
-		iMilliseconds = INTO_OBLIVION_LONGEST_TICK;
-	}
-	fX = mpScene->GetEyeX() + INTO_OBLIVION_SCROLL_SPEED * (float32)iMilliseconds / 1000.0f;
-	if (fX > IOX_LEVEL_END)
-	{
-		fX = IOX_LEVEL_START;
-	}
-	mpScene->SetEyeX(fX);
+	mcGame.Advance((float32)iMilliseconds / 1000.0f);
+	mpScene->Update(&mcGame);
 	mpDraw->Redraw();
 }
 
