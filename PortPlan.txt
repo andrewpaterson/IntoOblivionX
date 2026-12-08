@@ -312,6 +312,12 @@ that repository's rules: a design page for what's new, and the sweep before comm
    RemoveInstance (step 6), the dragon's 14 segments, the orbs (shown and hidden), the boss through its connections (CScene::UpdateConnections), sparks and explosions as particles (step 4),
    and the stars: 1,000 particles on a plane behind the level (question 7).  The camera comes from IOXLevel.  Test: the scene's instance counts and matrices
    after scripted steps.  Look at frames beside the 2021 build's.
+   BUILT 2026-12-08, not yet finished: CIOXScene::Read(meshes, textures) and Update(CIOXGame*).  Each mesh is found
+   by its 2003 name and placed with the object's matrix (CIOXInstances, as Battle's); the boss is Boss.DRG's seven
+   instances on their connections; sparks and explosions are additive particles over premultiplied copies of their
+   pictures, the 2003 alpha as intensity (the billboards blended by alpha, and the pictures' alpha is their
+   brightness); the stars are particles at z -400, a 640x480 pixel each.  TestIOXSceneUpdate checks it.  Still to
+   do: the app calling Update, and frames compared with the 2021 build's.
 
 9. The HUD and titles, on the canvas over the scene, from the PNGs, scaled from 640x480 as DrawInterface does: both
    interface panels, lives, score and high score in the digit font, the two title screens taking turns every 10 s.

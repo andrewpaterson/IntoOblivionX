@@ -28,6 +28,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/Window.h"
 #include "WindowLib/WindowTick.h"
 #include "WinRefLib/WinRefWindowFactory.h"
+#include "IntoOblivionLib/IOXGame.h"
 #include "IntoOblivionLib/IOXScene.h"
 #include "IntoOblivionLib/IOXCanvasDraw.h"
 #include "TestLib/Assert.h"
@@ -36,6 +37,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #define TEST_IOX_WIDTH		640
 #define TEST_IOX_HEIGHT		480
 #define TEST_IOX_MESHES		".." _FS_ ".." _FS_ ".." _FS_ "Data" _FS_ "Meshes"
+#define TEST_IOX_TEXTURES	".." _FS_ ".." _FS_ ".." _FS_ "Data" _FS_ "Textures"
 
 
 //Stops the window after a few ticks, by when it's been drawn.
@@ -116,10 +118,10 @@ void TestIOXSceneRead(void)
 		AssertTrue(pScene->GetScene()->mapInstances.IsEmpty());
 
 		sLogConfig = gcLogger.SetSilent();
-		AssertFalse(pScene->Read("Nowhere"));
+		AssertFalse(pScene->Read("Nowhere", TEST_IOX_TEXTURES));
 		gcLogger.SetConfig(&sLogConfig);
 		AssertTrue(pScene->GetScene()->mapInstances.IsEmpty());
-		AssertTrue(pScene->Read(TEST_IOX_MESHES));
+		AssertTrue(pScene->Read(TEST_IOX_MESHES, TEST_IOX_TEXTURES));
 		AssertTrue(pScene->GetScene()->mapInstances.NumElements() > 0);
 		AssertSize(1, pScene->GetScene()->mapCameras.NumElements());
 		AssertSize(3, pScene->GetScene()->mapLights.NumElements());
@@ -139,7 +141,142 @@ void TestIOXSceneRead(void)
 // units across and 210.2 up (PortPlan.txt step 0), centred on the eye's
 // x and 60 up, and something of the level is in the middle.
 //
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+//
+// The scene follows the game: an instance for each thing at its matrix,
+// the dragon's head and tail pieces, the slider's three parts, a laser
+// only while it's on, the ship and its orbs while it's alive, the boss's
+// parts as it's broken, and the sparks, explosions and stars as
+// particles.  Taken away, the instances are kept by the scene hidden.
+//
 //////////////////////////////////////////////////////////////////////////
+void TestIOXSceneUpdate(void)
+{
+	ObjectsInit();
+	{
+		Ptr<CIOXScene>		pScene;
+		Ptr<CInstance>		pInstance;
+		Ptr<CConnection>	pConnection;
+		Ptr<CConnection>	pTopCannon;
+		CIOXGame			cGame;
+		SFloat32Vec3		sPosition;
+		float32				fTopX;
+
+		pScene = OMalloc<CIOXScene>();
+		ORoot()->Add(pScene);
+		AssertTrue(pScene->Read(TEST_IOX_MESHES, TEST_IOX_TEXTURES));
+		AssertTrue(pScene->GetScene()->mapInstances.NumElements() > IOXBP_Count);
+
+		cGame.Init(7);
+		pScene->Update(&cGame);
+		AssertSize(0, pScene->NumShown(IOXM_Player));
+		AssertLong(1000, pScene->GetStars()->NumParticles());
+		AssertLong(0, pScene->GetSparks()->NumParticles());
+		AssertFalse(pScene->GetBossPart(IOXBP_Undamaged)->IsShown());
+
+		cGame.GetControls()->bStart = true;
+		cGame.Step();
+		cGame.msPlayer.iPower = 5;
+		cGame.Step();
+		sPosition = SFloat32Vec3(200.0f, 80.0f, IOX_PLANE_Z);
+		cGame.mcTurrets.Add(&sPosition, true);
+		cGame.mcTurrets.Add(&sPosition, false);
+		cGame.mcDragons.Add(&sPosition);
+		cGame.mcSliders.Add(&sPosition, 190.0f, 280.0f, true);
+		cGame.mcLasers.Add(&sPosition);
+		cGame.mcPowerUps.Add(&sPosition);
+		cGame.mcBullets.Add(IOXBT_BigBoss, &sPosition, &sPosition);
+		sPosition.y = 30.0f;
+		cGame.mcEffects.AddExplosion(&sPosition);
+		cGame.mcEffects.AddParticles(&sPosition, 5, &cGame.mcRandom);
+		pScene->Update(&cGame);
+
+		AssertFloat(cGame.mcLevel.GetX(), pScene->GetEyeX(), 3);
+		AssertSize(1, pScene->NumShown(IOXM_Player));
+		AssertSize(2, pScene->NumShown(IOXM_Orb));
+		AssertSize(2, pScene->NumShown(IOXM_Turret));
+		AssertSize(1, pScene->NumShown(IOXM_DragonHead));
+		AssertSize(13, pScene->NumShown(IOXM_DragonTail));
+		AssertSize(1, pScene->NumShown(IOXM_SliderRail));
+		AssertSize(1, pScene->NumShown(IOXM_SliderLeft));
+		AssertSize(1, pScene->NumShown(IOXM_SliderRight));
+		AssertSize(0, pScene->NumShown(IOXM_Laser));
+		AssertSize(1, pScene->NumShown(IOXM_Cannister));
+		AssertSize(1, pScene->NumShown(IOXM_BigBossBullet));
+		AssertLong(1, pScene->GetExplosions()->NumParticles());
+		AssertLong(5, pScene->GetSparks()->NumParticles());
+		AssertFloat(IOX_STAR_Z, *pScene->GetStars()->mafPositions.Get(2), 3);
+
+		//At the matrix the game has, the ship's own.
+		pConnection = pScene->GetInstances(IOXM_Player)->GetShown(0)->mapConnections.Get(0);
+		AssertFloat3(cGame.msPlayer.GetPosition(), (SFloat32Vec3*)&pConnection->msWorldMatrix.pos, 3);
+		pConnection = pScene->GetInstances(IOXM_Turret)->GetShown(1)->mapConnections.Get(0);
+		AssertFloat(-1.0f, pConnection->msLocalMatrix.y.y, 3);
+
+		//The explosion starts on its strip's first frame, upside down, as 2003's did.
+		AssertFloat(0.0f, *pScene->GetExplosions()->mafCells.Get(0), 2);
+		AssertTrue(*pScene->GetExplosions()->mafCells.Get(1) > *pScene->GetExplosions()->mafCells.Get(3));
+
+		//Gone, they're hidden spares.
+		cGame.mcTurrets.Clear();
+		cGame.mcDragons.Clear();
+		cGame.mcEffects.Clear();
+		pScene->Update(&cGame);
+		AssertSize(0, pScene->NumShown(IOXM_Turret));
+		AssertSize(0, pScene->NumShown(IOXM_DragonTail));
+		AssertLong(0, pScene->GetExplosions()->NumParticles());
+		pInstance = pScene->GetInstances(IOXM_Player)->GetShown(0);
+		AssertTrue(pInstance->IsShown());
+
+		//The boss: its body and cannons, then broken and its eye white.
+		cGame.mcBoss.Spawn(6180.0f);
+		pScene->Update(&cGame);
+		AssertTrue(pScene->GetBossPart(IOXBP_Undamaged)->IsShown());
+		AssertTrue(pScene->GetBossPart(IOXBP_TopCannon)->IsShown());
+		AssertTrue(pScene->GetBossPart(IOXBP_TopBomb)->IsShown());
+		AssertFalse(pScene->GetBossPart(IOXBP_Damaged)->IsShown());
+		pConnection = pScene->GetBossPart(IOXBP_Undamaged)->mapConnections.Get(0);
+		AssertFloat3(cGame.mcBoss.GetPosition(), (SFloat32Vec3*)&pConnection->msWorldMatrix.pos, 3);
+		pTopCannon = pScene->GetBossPart(IOXBP_TopCannon)->mapConnections.Get(0);
+		AssertTrue(pTopCannon->mpParent.IsNotNull());
+
+		cGame.mcBoss.msMatrix.Identity();
+		cGame.mcBoss.msMatrix.pos.Init(6100.0f, 90.0f, IOX_PLANE_Z, 1.0f);
+		pScene->Update(&cGame);
+		AssertFloat(6100.0f + 9.816f, pTopCannon->msWorldMatrix.pos.x, 2);
+		AssertFloat(120.0f, pTopCannon->msWorldMatrix.pos.y, 2);
+		fTopX = pScene->GetBossPart(IOXBP_TopBomb)->mapConnections.Get(0)->msWorldMatrix.pos.x;
+		cGame.mcBoss.mfTopBombX = -20.0f;
+		cGame.mcBoss.mbTopCannon = false;
+		cGame.mcBoss.mbBottomCannon = false;
+		cGame.mcBoss.mbFrontCannon = false;
+		cGame.mcBoss.mbWhiteEyeShown = true;
+		pScene->Update(&cGame);
+		AssertFloat(fTopX - 20.0f, pScene->GetBossPart(IOXBP_TopBomb)->mapConnections.Get(0)->msWorldMatrix.pos.x, 2);
+		AssertFalse(pScene->GetBossPart(IOXBP_Undamaged)->IsShown());
+		AssertFalse(pScene->GetBossPart(IOXBP_TopCannon)->IsShown());
+		AssertTrue(pScene->GetBossPart(IOXBP_Damaged)->IsShown());
+		AssertTrue(pScene->GetBossPart(IOXBP_WhiteEye)->IsShown());
+		pConnection = pScene->GetBossPart(IOXBP_WhiteEye)->mapConnections.Get(0);
+		AssertFloat(6100.0f, pConnection->msWorldMatrix.pos.x, 3);
+
+		cGame.mcBoss.Remove();
+		cGame.msPlayer.bDead = true;
+		pScene->Update(&cGame);
+		AssertFalse(pScene->GetBossPart(IOXBP_Damaged)->IsShown());
+		AssertSize(0, pScene->NumShown(IOXM_Player));
+		AssertSize(0, pScene->NumShown(IOXM_Orb));
+		AssertFalse(pInstance->IsShown());
+
+		cGame.Kill();
+		ORoot()->Remove(pScene);
+	}
+	ObjectsFlush();
+	ObjectsKill();
+}
+
+
+////////////////////
 void TestIOXSceneDrawn(void)
 {
 	Ptr<CWinRefWindowFactory>	pNativeFactory;
@@ -167,7 +304,7 @@ void TestIOXSceneDrawn(void)
 		ORoot()->Add(pWindow);
 
 		pScene = OMalloc<CIOXScene>();
-		AssertTrue(pScene->Read(TEST_IOX_MESHES));
+		AssertTrue(pScene->Read(TEST_IOX_MESHES, TEST_IOX_TEXTURES));
 		pTheme = OMalloc<CWindowTheme>(Ptr<CFont>());
 		pTheme->SetColour(TC_Editor, Set32BitColour((uint8)0, (uint8)0, (uint8)0));
 		pDraw = OMalloc<CIOXCanvasDraw>(pWindow, pTheme, pScene, false);
@@ -225,6 +362,7 @@ void TestIOXScene(void)
 	BeginTests();
 
 	TestIOXSceneRead();
+	TestIOXSceneUpdate();
 	TestIOXSceneDrawn();
 
 	TestStatistics();

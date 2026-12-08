@@ -77,7 +77,7 @@ bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput
 	mpWindow->SetContinuous(true);
 
 	mpScene = OMalloc<CIOXScene>();
-	mbValid = mpScene->Read(INTO_OBLIVION_MESH_DIRECTORY);
+	mbValid = mpScene->Read(INTO_OBLIVION_MESH_DIRECTORY, INTO_OBLIVION_TEXTURE_DIRECTORY);
 	if (mbValid)
 	{
 		szSnapshotX = getenv(IOX_SNAPSHOT_X_VARIABLE);

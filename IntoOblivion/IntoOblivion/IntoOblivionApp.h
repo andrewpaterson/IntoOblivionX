@@ -42,6 +42,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #define INTO_OBLIVION_SNAPSHOT_TICKS	10		//Ticks before IOX_SNAPSHOT's image is saved, so it has been laid out and drawn.
 
 #define INTO_OBLIVION_MESH_DIRECTORY	"../../Data/Meshes"
+#define INTO_OBLIVION_TEXTURE_DIRECTORY	"../../Data/Textures"
 
 
 //Into Oblivion in a window: the level scrolling by, as the game's attract mode shows it.  main makes it, adds it to the
