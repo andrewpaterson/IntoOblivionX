@@ -1,0 +1,304 @@
+Into Oblivion X Port Plan
+=========================
+
+IOX2021 (D:\gameengine\IOX2021, the 2003 Retro Remakes entry as Justin Paver got it building in VS2019 in 2021) moved
+onto today's CommonLibraries, in this repository.  Planned 2026-12-08; nothing is built.  Every question at the
+end was answered on 2026-12-08 and the steps follow the answers; nothing is built until I say so.
+
+
+What there is now
+-----------------
+
+The game: code\IOX, 6,642 lines in 25 .cpp and 28 .h, on its own 2003 copy of CommonLibraries (code\CommonLibraries,
+about 100 files compiled: CWorld, CGraphicsInstance, CFreeList, CDynamicArray, Billboards, the chunk file and the
+converters), Direct3D 9 (June 2010 SDK, D3DX maths), DirectInput, XInput and FMOD Studio.  Win32 Debug only.
+
+  main.cpp                  640x480 fullscreen, WindowsLoop, Escape/Alt+F4 quit, cGame.Run each frame.
+  IntoOblivion.cpp (1,547)  CIntoOblivion: the state machine (GS_LevelDemo, GS_LevelPlay, GS_PlayerDying,
+                            GS_LevelExit; GS_LevelEnter is never entered), loading, every collision test, scoring,
+                            sparks and explosions, the HUD (interface panels, 16-pixel digits from font.raw), the title
+                            screens (title1/title2 every 10 s), high score in score.dat, cheat.txt (F1 god mode, Space
+                            10x speed, Enter 1/3 speed).
+  Level.cpp                 Loads LevelOne.DRG, scrolls the scene's camera along x; IsSphereColliding.
+  Collision.cpp, CollisionSupport.h
+                            CLevelCollision: LevelOneCollision.DRG's triangles cut to unique 2D edges (x, y), sorted
+                            into 100 buckets along x; sphere against edges.
+  ObjectSpawner.cpp         Level one's spawn table (each entry fires when the screen's right edge passes its x).
+  Player.cpp                Ship, two orbs, power levels 1-5, lives.
+  BulletArray.cpp           Player, glow, flash, small and big boss bullets.
+  Sine/Turret/Slider/Spinner/Laser/Rocket/DragonEnemyArray.cpp, PowerUpArray.cpp, BossOne.cpp
+                            One class per enemy kind over a CFreeList; each enemy is a CGraphicsInstance added to the
+                            world and removed when it leaves the screen.  The dragon is 14 instances following a
+                            history of positions.  The boss is Boss.DRG's link tree (turrets and bombs under the body).
+  StarField.cpp             1,000 screen-space points scrolling at depth-scaled speeds, drawn before the world.
+  QuadRenderer.cpp          Screen-space textured quads (HUD, titles).
+  Sound.cpp                 21 WAV effects, two XM songs cross-faded in 2 s; no pan, no pitch.
+  GamePadManager.cpp        XInput: left stick or D-pad moves, A fires (no repeat), any button starts.
+  SparkParticles.cpp, Enemy.cpp, EnemySpline.cpp
+                            Unused or empty.  Not ported.
+
+Time is in fiftieths of a second: GetFrameTime is GetTimeDelta * 50, at most 2.  Not everything is scaled by it:
+CPlayer::Move adds the stick to the velocity once a frame, and ShiftToZero takes 0.6 off it once a frame, so the
+ship's handling depends on the frame rate.
+
+The data, in IOX2021\data:
+  meshes   15 .DRG, converted to scene files (version 2) in Data\Meshes here by CommonLibraries'
+           Tools\ConvertOldDragon\ConvertAll.py, with the IOX link trees as connections, LevelOne's camera and lights.
+           LevelOneCollision is converted as a plain mesh.  LevelOnea is a duplicate.  The .drg.json files are the 2021
+           serialisation experiment and aren't needed.
+  textures 8 images, each a .rad text header (sRawTextureFile { iWidth iHeight iBitsPerPixel acFilename }) and a .raw
+           of 32-bit pixels.  SupportLib's RADReader reads a different header (RawImage { Width Height Channels
+           FileName }).  congratulations.rad is never loaded by the code.
+  sfx      21 WAV files.
+  music    IO-theme.xm ("BACKFLIP", 8 channels, 128 instruments) and IO-ingame.xm ("Baked Beams" by DRAX, 22 channels,
+           33 instruments), both MadTracker 2.0, XM 1.04, linear frequencies.
+
+What today's libraries already give (checked 2026-12-08):
+  - A window ticked every paint: CWindow::SetContinuous, a CWindowTick, Vulkan by default and GDI/X11 as fallback.
+  - A 3D scene drawn straight into the window: SceneViewLib's CSceneCanvasDraw (CVulkanFrame, or RasterRenderLib).
+  - CScene::ReadFile for the converted meshes, connections, cameras and lights.
+  - Instances that can be added and taken out each frame (CScene::mapInstances).  StarControlRedux's
+    CBattleInstances reuses them (Begin, Place, End); step 6 moves that into CScene.
+  - Additive and translucent materials, and CSceneParticles with RenderLib's MakeParticleQuads for camera-facing
+    squares.
+  - 2D over the scene: CCanvas::DrawCel, fonts made from a fixed-cell glyph image (CFontFactory::Generate).
+  - WAV loading (LoadWAV), CSoundMixer with CSoundCelVoice (volume, stop) and CSoundStreamVoice.
+  - The ProTracker MOD player (SupportLib CModPlayer).
+  - Keyboards and XInput/DirectInput/evdev gamepads through CInput, CWindowInputSource and CComponentInput.
+  - Held keys: CWindowInputSource::IsDown.
+  - BaseLib's SFloat4x4, SFloat32Vec3 and SFloat32Sphere, and CRandom.
+
+What's missing for this game:
+  - An XM player.  The songs can't become MODs: 22 channels, instruments with envelopes, linear frequencies.
+  - Particles whose colour changes as they age, and whose picture is one frame of an 8-frame strip.  On Vulkan a
+    particle's colour changed in place isn't seen, and particles have no frame.
+  - A gamepad stick's value polled now.  Today it's only an event, once pushed a quarter of the way.
+  - Fullscreen.  Nothing in WindowLib or its natives has it.
+  - A loader for IOX's .rad header.
+
+StarControlRedux's Battle is the template: a game library with no window (BattleLib), its scene (CBattleScene), a
+canvas draw (CBattleCanvasDraw), an app with Windows and Linux mains, TestBattleLib, a repository .props and
+starcontrol.py.
+
+
+The shape of the port
+---------------------
+
+Rewritten, not wrapped.  Nothing from IOX2021's CommonLibraries copy, D3D, D3DX, DirectInput, XInput or FMOD comes
+across.  The game's rules, numbers, spawn table and the way each enemy moves come across as they are, so it plays as
+the 2021 build does.  Every class is a CObject in the house style (Hungarian, Init/Kill, Ptr<>), and the free lists
+become CArrays of game state.
+
+  IntoOblivionX\
+    IntoOblivionX.props         Imports ..\CommonLibraries\Common.props, adds Libraries\.
+    iox.py                      Builds IntoOblivion in Release x64 and runs it, as starcontrol.py.
+    Data\Meshes, Data\Textures, Data\Sounds, Data\Music
+    Libraries\IntoOblivionLib\  The game with no window:
+      IOXGame                   The state machine, the fixed step, scoring, the high score.
+      IOXLevel                  Scroll position, the screen rectangle, the spawn table.
+      IOXLevelCollision         The edge buckets, from the collision mesh.
+      IOXPlayer, IOXBullets, IOXBlades (sine), IOXTurrets, IOXSliders, IOXSpinners, IOXLasers, IOXRockets,
+      IOXDragons, IOXPowerUps, IOXBoss
+                                One per kind, as now, each holding its CArray of state.
+      IOXEffects                Sparks and explosions (state only).
+      IOXStars                  The star field (state only).
+      IOXControls               What the player is asking for this step: x, y, fire, start, cheats.  Filled by the
+                                app from keys and gamepads, so the game and tests never see a device.
+      IOXSounds                 Which effects and which song this step asks for.  Played by the app.
+      IOXScene                  Puts the game's state into a CScene: an instance per object, the boss's
+                                connections, particles, stars, the camera.
+      IOXCanvasDraw             A CSceneCanvasDraw subclass, with the HUD and titles drawn over it.
+    IntoOblivion\               The app: IntoOblivionApp, IntoOblivionTick, IntoOblivion_Windows.cpp,
+                                IntoOblivion_Linux.cpp, IntoOblivionRef.cpp, IntoOblivion.sln, CMakeLists.txt.
+    Tests\TestIntoOblivionLib\  The game stepped with scripted controls; no window.
+
+Coordinates: the game keeps its own numbers (the level runs along x to about 6,200, ZPOSITION -48, the camera at
+z -420).  IOXScene alone turns them into the scene's, wherever the conversion mirrored or turned them (the converter
+re-oriented LevelOne's camera to look along -z).  Step 1 finds that mapping, so no game code changes for it.
+
+
+Steps
+-----
+
+Each step is its own commit or commits, with its tests, built and run in Release x64.  CommonLibraries steps follow
+that repository's rules: a design page for what's new, and the sweep before committing.
+
+0. Look before building.
+   a. Render each of the 15 converted files with CommonLibraries' Tools/RenderSceneFile.  Put them beside screenshots
+      of the 2021 build (IOX2021\_out\Win32_Debug, or D:\Work\IOx\IO.exe) at the same camera.  Check scale,
+      handedness, materials, LevelOne's lights, the boss's connections, and that Bullets, Slider, Dragon, PowerUps and
+      Player hold their meshes in the order the code takes them (GetGeometry(iNum + n)).
+   b. Read the 8 textures (.raw) and save them as PNGs.  Check channel order and which way up: the HUD quads use
+      v 1 to 0.
+   c. Write down the coordinate mapping from (a) in this file.
+
+1. The repository skeleton.  IntoOblivionX.props, IntoOblivion.sln (MSVC-x86, MSVC-x64, GCC-x64 rows), the app, an
+   empty IntoOblivionLib and TestIntoOblivionLib, CMakeLists.txt, iox.py, .gitignore and .gitattributes as
+   StarControlRedux's.  Also README rows saying what Data's files are and where they came from.  The app opens a
+   window at 640x480 and shows LevelOne scrolling, through IOXScene and IOXCanvasDraw.  Escape quits.
+
+2. The data.
+   - Textures as PNGs in Data\Textures, made by a small Tools\ConvertTextures program, which the README names.
+   - The WAVs in Data\Sounds and the XMs in Data\Music, byte for byte.
+   - LevelOneCollisiona.DRG removed (a duplicate).
+
+3. CommonLibraries: the XM player.  SupportLib's LoadXM and CXMSong / CXMPlayer, beside CModPlayer and in its manner
+   (fixed-point mixer, Render into int16).  It covers everything both songs use: instruments, sample maps, volume and
+   panning envelopes, fadeout, linear and Amiga frequencies, the XM effect set.  Find which effects the two songs use
+   first, and test those against a reference render.  Then one WindowLib voice for a module player (a
+   CSoundStreamVoice subclass), which plays MODs too.
+
+4. CommonLibraries: particles that age.  A particle's colour can change each frame and be seen on Vulkan and on the
+   rasteriser.  A particle can show one cell of a strip (a UV rectangle), for the explosion's 8 frames.  Alpha and
+   additive particles as now.  Tests in TestRasterLib and TestVulkanLib.
+
+5. CommonLibraries: a stick's value now.  CWindowInputSource gives an axis's current value as IsDown gives a key's,
+   with the gamepad description's dead zone, so the game reads the left stick each step.
+
+6. CommonLibraries: instances that come and go (question 6).  CInstance::Show and Hide, honoured by RenderLib's
+   CRenderScene for Vulkan and the rasteriser; CScene::AddInstance and RemoveInstance with spares kept per mesh.
+   Tests in TestSupportLib, TestRasterLib and TestVulkanLib (a hidden instance isn't drawn; adding after removing
+   makes no object).  Then StarControlRedux's Battle moves onto them, TestBattleLib rerun.
+
+7. The game, with no window: IntoOblivionLib and its tests, kind by kind.  Every kind is ported from its .cpp with its
+   numbers, then tested by stepping it.
+   a. IOXGame's fixed step (question 1) and states, IOXControls, IOXLevel's scroll and screen rectangle (from the
+      camera's position and field of view, as FindScreenPosition), the spawn table.
+   b. IOXLevelCollision from LevelOneCollision.DRG's mesh, read with CScene::ReadFile.  Test: a sphere at known
+      places along the tunnel walls.
+   c. Player and bullets; then turrets, blades/bombers, sliders, spinners, lasers, rockets, dragons, power-ups.
+      Each with its collision tests (CheckBulletObjectCollisions, CheckPlayerObjectCollisions and their hacks, kept).
+   d. The boss: entry, cannons, bombs, eye, death; GS_LevelExit's explosions; back to the demo.
+   e. Scoring, lives, restart points (150, 1650, 3300, 5200), the high score, cheats.
+   Test: a whole scripted run, from the demo through to the boss's death in god mode, stepping only the game.
+   Check counts and positions at chosen steps.
+
+8. The scene: IOXScene.  It gives each bullet and enemy its instance through CScene::AddInstance and
+   RemoveInstance (step 6), the dragon's 14 segments, the orbs (shown and hidden), the boss through its connections (CScene::UpdateConnections), sparks and explosions as particles (step 4),
+   and the stars: 1,000 particles on a plane behind the level (question 7).  The camera comes from IOXLevel.  Test: the scene's instance counts and matrices
+   after scripted steps.  Look at frames beside the 2021 build's.
+
+9. The HUD and titles, on the canvas over the scene, from the PNGs, scaled from 640x480 as DrawInterface does: both
+   interface panels, lives, score and high score in the digit font, the two title screens taking turns every 10 s.
+
+10. Sound and input in the app.
+    - The 21 effects as CSoundCels.  bUseLastChannel means a new one stops the last of the same effect.
+    - The songs through step 3's voice, cross-faded over 2 s with SetVolume each tick.  Quitting fades out first, as
+      SoundKill does.
+    - Keys (arrows, Right Ctrl; Escape and Alt+F4 quit) and the first gamepad (left stick or D-pad, A fires, any
+      button starts) filled into IOXControls each tick.  Keys win over the pad, as now.
+    - cheat.txt beside the program.
+
+11. Fullscreen (question 4): a borderless window covering its monitor, on Windows and X11, toggled with
+    Alt+Enter.  CommonLibraries' WindowLib, WinGdiLib and X11Lib, with VulkanWindowLib's swapchain remade on the
+    resize.
+
+12. Checks.
+    - Play it through, keyboard and gamepad, Vulkan and -gdi.
+    - Build on Linux in WSL (GCC-x64), and run it if the display allows.
+    - TestIntoOblivionLib in Release x64 and Debug x64.
+    - Add the new CommonLibraries tests to the suites they belong to.  A new suite only goes on the sweep list if I
+      say so.
+
+Not ported: D3D's COLLISION_RENDER (step 8 could draw the edges under a debug key if wanted), LevelTwo (no data),
+GS_LevelEnter (never used), congratulations.rad (never loaded; "Print Well Done" was never written), the .drg.json
+files.
+
+
+Questions
+---------
+
+1. Time.  The game counts in fiftieths of a second, but the ship's handling is added once a frame, so it plays
+   differently at different frame rates.
+   ANSWERED 2026-12-08: (a).  Step 7a builds the fixed step; every once-a-frame increment (CPlayer::Move's stick and
+   ShiftToZero, SetPlayerRotation, and any others found while porting) is rewritten to count time, calibrated against
+   the 2021 build at 60 frames a second.
+   a. (Recommended) Steps of a fixed length, as Battle's 1/120 s.  The once-a-frame parts are rewritten to count
+      time, set so the ship handles as the 2021 build does at 60 frames a second.  The same steps every time, so
+      tests replay exactly.
+   b. Steps of exactly 1/50 s, the code unchanged.  It handles as it did at 50 frames a second.  At 60 Hz the screen
+      shows every fifth frame twice (a slight judder).
+   c. As now: a variable step, clamped at 2.  Most faithful to the code, but the ship gets quicker as the frame rate
+      rises, and tests can't replay exactly.
+
+2. Bugs found in reading.  Fix them, or keep them as the game played?
+   - LoadHighestScore sets the score to 0 after reading it, so the high score never survives a restart.
+   - AddScore gives nothing for rockets, spinners or lasers.
+   - CIntoOblivion::Init calls Load, which loads every mesh, after the arrays are inited with NULL.
+   Recommended: fix the first.  Keep the scores as they were.  The third goes away in the rewrite.
+   ANSWERED 2026-12-08: fix all three.  The high score is loaded and kept.  Rockets and spinners score (values in
+   question 2b).  Loading happens once, after the arrays are made.
+
+2b. Scoring, found while answering 2.  CIntoOblivion::KillEnemy is the only place that scores, and it's called from:
+   - a player bullet hitting a turret, slider, blade, bomber, spinner or rocket;
+   - the player flying into any of those (the player loses power and still gets the points);
+   - KillAllEnemies: the smart bomb, but also the player's death, so dying scores every enemy on screen;
+   - KillAllInFreeList on the bullets, which treats each bullet as an enemy: an explosion at every bullet, and a
+     score from whatever the bullet's pointer reads as (nothing, in practice).
+   Lasers can't be shot.  Dragons can't be killed either (a bullet only sparks), so their 1,500 is never given, and
+   sndDragonDeath.wav is never played.
+   ANSWERED 2026-12-08:
+   - A rocket scores 150, a spinner 250 (between bomber 100, turret 200 and slider 300).
+   - Ramming kills the enemy but scores nothing.
+   - The player's death clears the screen but scores nothing; the smart bomb scores what it kills.
+   - The smart bomb clears the bullets with an explosion at each, and no score.  Written plainly, not by treating a
+     bullet as an enemy.
+   - Dragons stay unkillable, and lasers can't be shot, as before.
+   Step 7e's tests cover each of these.
+
+3. Who owns what in this repository.
+   - IOX was written by you, Justin Paver and Diorgo Jonkers.  The 2021 changes are Justin's, in his GitHub
+     repository.  IntoOblivionX is LGPL v3.
+   - IO-ingame.xm is "Baked Beams" by DRAX.  IO-theme.xm's author isn't in the file.  The WAVs' origin isn't
+     recorded.
+   Are the code, songs and sounds yours to put under this repository's licence?  Or do some stay out of git (read
+   from a folder beside it), or need asking for?
+   ANSWERED 2026-12-08: (a), all fine.  The code, both songs and the 21 sounds go into this repository (step 2), with
+   README rows naming where each came from (IOX2021\data, DRAX for "Baked Beams").
+
+4. Fullscreen.  The 2003 game ran fullscreen at 640x480.
+   a. (Recommended) Borderless fullscreen toggled with Alt+Enter (step 11), a window by default.
+   b. A window only, resizable.
+   ANSWERED 2026-12-08: (a).  Step 11 is built: the game starts in a window, Alt+Enter goes to a borderless window
+   covering its monitor and back.  No display mode changes.  A WindowLib feature any program can use.
+
+5. Wider windows.  The play area is worked out from the camera's field of view.  A wider window shows more level, and
+   enemies are spawned at the screen's right edge, so they appear further off.
+   a. (Recommended) Keep 4:3: draw the scene in a 4:3 rectangle, black either side.
+   b. Widen the view, and spawn at the old 4:3 right edge.
+   ANSWERED 2026-12-08: (a).  IOXCanvasDraw draws the scene and the HUD in the largest 4:3 rectangle centred in the
+   window, black either side (or above and below); the game's screen rectangle is always the 4:3 one.
+
+6. The instance pool: move CBattleInstances into the libraries for both games (step 6), or copy it into
+   IntoOblivionLib?  Recommended: move it, since this is its second use.
+   ANSWERED 2026-12-08, then changed the same day: not a pool class, but part of the scene.  CBattleInstances does
+   three things, and each belongs to CScene or CInstance:
+   - It builds a one-mesh instance at a matrix (a CInstance, its CConnection, its CInstanceMesh): every game that
+     puts a plain mesh somewhere writes the same lines.
+   - It keeps instances to use again, so a bullet doesn't make and free three objects.  CRenderScene keeps nothing
+     per instance (it walks mapInstances each paint), so reuse only saves allocation, and the scene is where spares
+     belong.
+   - It hides an instance by taking it out of the scene, as CScene has no hidden state.  The 2003 engine had one
+     (GIS_Enable / GIS_Disable), and IOX uses it for the orbs, the boss's turrets and the dead player.
+   So, in SupportLib:
+   - CInstance gets Show and Hide.  A hidden instance stays in the scene and neither renderer draws it.
+   - CScene::AddInstance(Ptr<CMeshEditor> pEditor, SFloat4x4* psWorld) gives a one-mesh instance placed there,
+     taking a spare of that mesh's if there is one.
+   - CScene::RemoveInstance(Ptr<CInstance> pInstance) takes it out of the scene and keeps it as a spare.
+   IOX then works as it did: each bullet or enemy holds its instance, adds it when spawned and removes it when it
+   leaves the screen.  Battle, which builds its scene again from the battle each step, uses these, and
+   CBattleInstances goes, or becomes a few lines over them.  Removing searches mapInstances, which is fine for a few
+   hundred; a stored place in the array can come later if it isn't.
+
+7. The stars.
+   a. (Recommended) Particles on a plane behind the level, so they're drawn by the scene's own pass on Vulkan.
+   b. Points drawn on the canvas first and the scene drawn over them without clearing, as the 2003 game did.  This
+      needs the scene draw to leave the background alone.
+   ANSWERED 2026-12-08: (a).  IOXStars keeps the 1,000 stars' state as now (x, y on the 640x480 screen, a speed and
+   a brightness each); IOXScene puts them in a CSceneParticles on a plane behind the level, sized and spread so
+   they look as they did at 640x480, and moves them each step.  Their colours never change, so step 4 isn't needed
+   for them.
+
+8. Where the game state goes: IntoOblivionLib in this repository, as BattleLib is in StarControlRedux?
+   Recommended: yes.
+   ANSWERED 2026-12-08: yes, laid out as "The shape of the port" says.
