@@ -196,6 +196,24 @@ that repository's rules: a design page for what's new, and the sweep before comm
    StarControlRedux's.  Also README rows saying what Data's files are and where they came from.  The app opens a
    window at 640x480 and shows LevelOne scrolling, through IOXScene and IOXCanvasDraw.  Escape quits.
 
+   DONE 2026-12-08 (e3e4773, 96e91a2, f12fe02).  What there is:
+   - IOXScene holds the level (Read(Data/Meshes)) and the eye's x; the 2003 numbers are its defines (IOX_EYE_Y 60,
+     IOX_EYE_Z 420, IOX_PLANE_Z -48, IOX_FIELD_OF_VIEW 0.581831, IOX_LEVEL_START 150, IOX_LEVEL_END 6180).
+   - IOXCanvasDraw sets the view from them before each draw, so the field of view is the draw's, not the file's
+     camera's.  It takes the window, as CSceneView does, to draw on the window's Vulkan device.
+   - The app scrolls 25 units a second and goes back to 150 after 6180.  IOX_SNAPSHOT=file, IOX_SNAPSHOT_X=x and
+     IOX_EXIT save a frame and close; IOX_NO_VULKAN draws with the rasteriser.  IntoOblivionRef (Reference) draws into
+     memory with no screen.
+   - The solutions and projects follow StarControlRedux's, but with Khronos's headers from CommonLibraries'
+     ThirdParty, as WindowInputTester does, not $(VULKAN_SDK).
+   Checked: TestIntoOblivionLib passes (22) in Release x64, Release x86 and with GCC under WSL.  The Reference
+   build's frames at 150 and 3300 have the 2021 frames' shapes pixel for pixel; colours wait for step 8's lights.
+   The windowed Vulkan and -gdi builds save the same frame as the Reference build, and the rasteriser's frame is
+   the same on Windows and Linux.  Not checked by a program: the scrolling and Escape, which need a person at the
+   window.
+   Left for later: the 4:3 rectangle of question 5 (the window is 640x480 and nothing stops it being resized), and
+   the converted camera, which stays in the scene unused.
+
 2. The data.
    - Textures as PNGs in Data\Textures, made by a small Tools\ConvertTextures program, which the README names.
    - The WAVs in Data\Sounds and the XMs in Data\Music, byte for byte.
