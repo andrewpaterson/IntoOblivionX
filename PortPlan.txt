@@ -218,12 +218,30 @@ that repository's rules: a design page for what's new, and the sweep before comm
    - Textures as PNGs in Data\Textures, made by a small Tools\ConvertTextures program, which the README names.
    - The WAVs in Data\Sounds and the XMs in Data\Music, byte for byte.
    - LevelOneCollisiona.DRG removed (a duplicate).
+   DONE 2026-12-08 (d63f2c8).  LevelOneCollisiona.DRG turned out not to be a copy but another collision mesh, which
+   the game never loads; it was removed all the same (question 9).
 
 3. CommonLibraries: the XM player.  SupportLib's LoadXM and CXMSong / CXMPlayer, beside CModPlayer and in its manner
    (fixed-point mixer, Render into int16).  It covers everything both songs use: instruments, sample maps, volume and
    panning envelopes, fadeout, linear and Amiga frequencies, the XM effect set.  Find which effects the two songs use
    first, and test those against a reference render.  Then one WindowLib voice for a module player (a
    CSoundStreamVoice subclass), which plays MODs too.
+   DONE 2026-12-08 (CommonLibraries 4953c41d2, 4233c483f, 3e46e18e1, 2eee33e79).  What there is:
+   - LoadXM, CXMSong and CXMPlayer (SupportLib), as FastTracker 2's replayer plays a song, with a fixed-point mixer
+     that does what libopenmpt's does (linear pan, its 363/952 us ramps, the whole-tick ramp, click removal).  What
+     the songs use: instruments with sample maps, volume and pan envelopes with sustain points and loops, fadeout,
+     auto vibrato, key offs, 8 and 16 bit samples with ping-pong loops, linear frequencies; the theme only the volume
+     column (volumes and volume slides), the in-game song 3xx, 4xx, 8xx, 9xx, Fxx, Rxy and ECx, and in the volume
+     column volumes, slides, fine slides and panning.  The rest of the XM effect set is built and tested on the test
+     modules only.
+   - Checked against libopenmpt 0.8.4 (openmpt123) channel by channel with Tools/RenderSong's CompareXM.py: IO-theme
+     0.9999 in level, IO-ingame 0.9994; spectra 0.9998 and 0.9975 (sound.md's table).  The test modules (made by
+     TestSupportLib's Input/XM/MakeXM.py) match it too, apart from Lxx, which holds at a sustain point as FastTracker 2
+     does where libopenmpt fades.  F00 ends a song (libopenmpt ignores it) and E8x is ignored, as in FastTracker 2.
+   - CModPlayer::SetLooping, and both players touch none of the song's objects as they play.
+   - WindowLib's CModuleVoice plays either, once or looping, on the sound mixer's thread; TestSoundMixer checks every
+     frame against the player's own render.
+   - TestSupportLib and TestWindowLib pass in Release x64 (MSVC); the other configurations wait for the sweep.
 
 4. CommonLibraries: particles that age.  A particle's colour can change each frame and be seen on Vulkan and on the
    rasteriser.  A particle can show one cell of a strip (a UV rectangle), for the explosion's 8 frames.  Alpha and
@@ -379,3 +397,17 @@ Questions
 8. Where the game state goes: IntoOblivionLib in this repository, as BattleLib is in StarControlRedux?
    Recommended: yes.
    ANSWERED 2026-12-08: yes, laid out as "The shape of the port" says.
+
+9. LevelOneCollisiona.DRG (step 2).  The plan called it a duplicate; it is another collision mesh, which the game
+   never loads.  It was removed with step 2 (d63f2c8).
+   a. (Recommended) Leave it removed: the game doesn't use it, and git keeps it.
+   b. Put it back in Data, unused.
+
+10. The sweep.  CommonLibraries steps 3-6 each ran their own suites in Release x64 (MSVC) as they were built.
+    a. (Recommended) One full sweep (Release x64, Release Win32, Debug x64) after step 6, covering all four steps.
+    b. A full sweep after each step: about four times the hours, for what the targeted runs mostly cover.
+
+11. "Every tracked file says what it is" (CommonLibraries' rule, checked by the website's check_files.py).  This
+    repository isn't in the website's sources, but its README already has rows for Data and Tools.
+    a. (Recommended) Keep to the rule here too: every file a project item, test data, or a README row.
+    b. Don't apply it to IntoOblivionX.
