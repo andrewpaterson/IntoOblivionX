@@ -122,6 +122,11 @@ void CIOXCanvasDraw::PlaceView(void)
 bool CIOXCanvasDraw::Draw(Ptr<CCanvas> pCanvas)
 {
 	PlaceView();
-	return CSceneCanvasDraw::Draw(pCanvas);
+	if (!CSceneCanvasDraw::Draw(pCanvas))
+	{
+		return false;
+	}
+	mpIOXScene->GetHud()->Draw(pCanvas);
+	return true;
 }
 

@@ -102,9 +102,9 @@ bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeInput
 		mpCanvas->SetCanGetFocus(true);
 		mpCanvas->AddInputAction(IAF_KeyDown, "Escape", this, &CIntoOblivionApp::EscapeAction);
 
-		mpMain = OMalloc<CGridContainer>(mpWindow);
+		mpMain = OMalloc<CIOXScreenContainer>(mpWindow);
 		mpMain->SetAlignment(CSH_Stretch, CSV_Stretch);
-		mpMain->AddComponent(mpCanvas, 0, 0, 1, 1, 1, 1);
+		mpMain->AddComponent(mpCanvas);
 		mpWindow->SetContainer(mpMain);
 
 		mpInput = OMalloc<CInput>((CNativeInput*)NULL);

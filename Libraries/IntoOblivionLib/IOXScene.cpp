@@ -352,6 +352,7 @@ void CIOXScene::Init(void)
 	mpSparks = NULL;
 	mpExplosions = NULL;
 	mpStars = NULL;
+	mpHud = OMalloc<CIOXHud>();
 
 	PostInit();
 }
@@ -371,6 +372,7 @@ void CIOXScene::Class(void)
 	M_Pointer(mpSparks);
 	M_Pointer(mpExplosions);
 	M_Pointer(mpStars);
+	M_Pointer(mpHud);
 }
 
 
@@ -402,7 +404,7 @@ bool CIOXScene::Read(const char* szMeshDirectory, const char* szTextureDirectory
 	mpScene = IOXSceneReadFile(szMeshDirectory, IOX_LEVEL_FILE);
 	if (mpScene.IsNotNull())
 	{
-		if (ReadMeshes(szMeshDirectory) && ReadBoss(szMeshDirectory) && ReadParticles(szTextureDirectory))
+		if (ReadMeshes(szMeshDirectory) && ReadBoss(szMeshDirectory) && ReadParticles(szTextureDirectory) && mpHud->Read(szTextureDirectory))
 		{
 			return true;
 		}
@@ -558,6 +560,7 @@ void CIOXScene::Update(CIOXGame* pcGame)
 	PlaceBoss(pcGame);
 	PlaceEffects(pcGame);
 	PlaceStars(pcGame);
+	mpHud->Update(pcGame);
 }
 
 
@@ -907,4 +910,5 @@ Ptr<CInstance> CIOXScene::GetBossPart(EIOXBossPart ePart) { return mapBoss.Get(e
 Ptr<CSceneParticles> CIOXScene::GetSparks(void) const { return mpSparks; }
 Ptr<CSceneParticles> CIOXScene::GetExplosions(void) const { return mpExplosions; }
 Ptr<CSceneParticles> CIOXScene::GetStars(void) const { return mpStars; }
+Ptr<CIOXHud> CIOXScene::GetHud(void) const { return mpHud; }
 

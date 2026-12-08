@@ -24,6 +24,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
 #include "SupportLib/Scene.h"
+#include "IOXHud.h"
 #include "IOXLevel.h"
 
 
@@ -118,7 +119,8 @@ public:
 //replaced an instance's first matrix with the object's.  The boss is Boss.DRG's seven instances, its cannons and bombs
 //hanging from its body's connection, which Update moves (the scene's connections are updated as it's drawn).  The
 //sparks and explosions are particles added together over what's behind (the 2003 billboards blended by alpha, which
-//the textures' brightness is), and the stars are particles on a plane behind the level.
+//the textures' brightness is), and the stars are particles on a plane behind the level.  The HUD, which is drawn over
+//the scene, is updated with it.
 class CIOXScene : public CObject
 {
 CONSTRUCTABLE(CIOXScene);
@@ -132,6 +134,7 @@ protected:
 	Ptr<CSceneParticles>	mpSparks;
 	Ptr<CSceneParticles>	mpExplosions;
 	Ptr<CSceneParticles>	mpStars;
+	Ptr<CIOXHud>			mpHud;  //Drawn over the scene.
 
 public:
 	void					Init(void);
@@ -150,6 +153,7 @@ public:
 	Ptr<CSceneParticles>	GetSparks(void) const;
 	Ptr<CSceneParticles>	GetExplosions(void) const;
 	Ptr<CSceneParticles>	GetStars(void) const;
+	Ptr<CIOXHud>			GetHud(void) const;
 
 protected:
 	bool					ReadMeshes(const char* szMeshDirectory);

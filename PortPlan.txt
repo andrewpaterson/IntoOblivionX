@@ -324,6 +324,12 @@ that repository's rules: a design page for what's new, and the sweep before comm
 
 9. The HUD and titles, on the canvas over the scene, from the PNGs, scaled from 640x480 as DrawInterface does: both
    interface panels, lives, score and high score in the digit font, the two title screens taking turns every 10 s.
+   DONE 2026-12-08.  CIOXHud (IOXHud.h) reads the five PNGs, takes the lives, score, high score and the demo's title
+   from the game in CIOXScene::Update, and draws them after the scene in CIOXCanvasDraw::Draw with CCanvas::DrawCel,
+   sized from 640x480 to the canvas, so the same code draws on Vulkan and on the rasteriser.  The pictures are
+   converted to the canvas's colour order when it's first drawn on (a cel in another order isn't drawn at all).
+   Question 5's 4:3 screen is CIOXScreenContainer: the app's canvas sits in the largest 4:3 rectangle in the window,
+   the window's black background either side.  TestIOXHud compares the drawn pixels with the PNGs' texels.
 
 10. Sound and input in the app.
     - The 21 effects as CSoundCels.  bUseLastChannel means a new one stops the last of the same effect.

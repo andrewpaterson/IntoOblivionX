@@ -15,6 +15,9 @@
     <ClCompile Include="TestIOXGame.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="TestIOXHud.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="TestIOXScene.cpp">
       <Filter>Source</Filter>
     </ClCompile>

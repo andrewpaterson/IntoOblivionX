@@ -36,6 +36,9 @@
     <ClCompile Include="IOXGame.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="IOXHud.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="IOXLasers.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -55,6 +58,9 @@
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="IOXScene.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
+    <ClCompile Include="IOXScreenContainer.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="IOXSliders.cpp">
@@ -101,6 +107,9 @@
     <ClInclude Include="IOXGame.h">
       <Filter>Headers</Filter>
     </ClInclude>
+    <ClInclude Include="IOXHud.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
     <ClInclude Include="IOXLasers.h">
       <Filter>Headers</Filter>
     </ClInclude>
@@ -120,6 +129,9 @@
       <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="IOXScene.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="IOXScreenContainer.h">
       <Filter>Headers</Filter>
     </ClInclude>
     <ClInclude Include="IOXSliders.h">

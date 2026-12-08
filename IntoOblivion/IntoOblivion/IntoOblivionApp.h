@@ -26,7 +26,6 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "InputLib/NativeInput.h"
 #include "WindowLib/Canvas.h"
 #include "WindowLib/ComponentInput.h"
-#include "WindowLib/GridContainer.h"
 #include "WindowLib/NativeWindowFactory.h"
 #include "WindowLib/Window.h"
 #include "WindowLib/WindowInputSource.h"
@@ -34,6 +33,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "IntoOblivionLib/IOXGame.h"
 #include "IntoOblivionLib/IOXScene.h"
 #include "IntoOblivionLib/IOXCanvasDraw.h"
+#include "IntoOblivionLib/IOXScreenContainer.h"
 
 
 #define INTO_OBLIVION_WIDTH				640
@@ -63,7 +63,7 @@ DESTRUCTABLE(CIntoOblivionApp);
 protected:
 	Ptr<CWindow>				mpWindow;
 	Ptr<CWindowTheme>			mpTheme;
-	Ptr<CGridContainer>			mpMain;
+	Ptr<CIOXScreenContainer>	mpMain;
 	CIOXGame					mcGame;
 	Ptr<CIOXScene>				mpScene;
 	Ptr<CIOXCanvasDraw>			mpDraw;

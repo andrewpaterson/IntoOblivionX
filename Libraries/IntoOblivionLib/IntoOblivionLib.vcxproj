@@ -81,6 +81,7 @@
     <ClCompile Include="IOXEffects.cpp" />
     <ClCompile Include="IOXEnemy.cpp" />
     <ClCompile Include="IOXGame.cpp" />
+    <ClCompile Include="IOXHud.cpp" />
     <ClCompile Include="IOXLasers.cpp" />
     <ClCompile Include="IOXLevel.cpp" />
     <ClCompile Include="IOXLevelCollision.cpp" />
@@ -88,6 +89,7 @@
     <ClCompile Include="IOXPowerUps.cpp" />
     <ClCompile Include="IOXRockets.cpp" />
     <ClCompile Include="IOXScene.cpp" />
+    <ClCompile Include="IOXScreenContainer.cpp" />
     <ClCompile Include="IOXSliders.cpp" />
     <ClCompile Include="IOXSounds.cpp" />
     <ClCompile Include="IOXSpinners.cpp" />
@@ -104,6 +106,7 @@
     <ClInclude Include="IOXEffects.h" />
     <ClInclude Include="IOXEnemy.h" />
     <ClInclude Include="IOXGame.h" />
+    <ClInclude Include="IOXHud.h" />
     <ClInclude Include="IOXLasers.h" />
     <ClInclude Include="IOXLevel.h" />
     <ClInclude Include="IOXLevelCollision.h" />
@@ -111,6 +114,7 @@
     <ClInclude Include="IOXPowerUps.h" />
     <ClInclude Include="IOXRockets.h" />
     <ClInclude Include="IOXScene.h" />
+    <ClInclude Include="IOXScreenContainer.h" />
     <ClInclude Include="IOXSliders.h" />
     <ClInclude Include="IOXSounds.h" />
     <ClInclude Include="IOXSpinners.h" />
