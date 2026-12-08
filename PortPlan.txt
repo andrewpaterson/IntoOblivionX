@@ -112,9 +112,9 @@ become CArrays of game state.
                                 IntoOblivion_Linux.cpp, IntoOblivionRef.cpp, IntoOblivion.sln, CMakeLists.txt.
     Tests\TestIntoOblivionLib\  The game stepped with scripted controls; no window.
 
-Coordinates: the game keeps its own numbers (the level runs along x to about 6,200, ZPOSITION -48, the camera at
-z -420).  IOXScene alone turns them into the scene's, wherever the conversion mirrored or turned them (the converter
-re-oriented LevelOne's camera to look along -z).  Step 1 finds that mapping, so no game code changes for it.
+Coordinates: the game keeps its own numbers (the level runs along x to about 6,200, ZPOSITION -48, the eye at
+z 420), and they are the scene's too: step 0 found the mapping is the identity.  The camera's field of view is set
+by IOXScene, not taken from the file (step 0).
 
 
 Steps
@@ -131,6 +131,65 @@ that repository's rules: a design page for what's new, and the sweep before comm
    b. Read the 8 textures (.raw) and save them as PNGs.  Check channel order and which way up: the HUD quads use
       v 1 to 0.
    c. Write down the coordinate mapping from (a) in this file.
+
+   DONE 2026-12-08.  What it found:
+
+   The coordinates are the same.  The 2003 engine was right-handed too: Camera.cpp builds its projection with
+   D3DXMatrixPerspectiveFovRH and uses the camera's matrix as the view matrix, and the converter copied every
+   position as it was.  CLevel::Start's view (identity, translation -150, -60, -420) is an eye at (150, 60, 420)
+   looking along -z with y up, and SetPos(x) puts the eye at x.  The converted LevelOne.DRG, drawn by
+   RenderSceneFile from that eye at the same focal length, is the 2021 build's frame pixel for pixel in shape
+   (checked at 150, 3300 and 6180).  So the game's numbers go into the scene unchanged, and IOXScene does no
+   conversion.
+
+   The camera's lens isn't the file's.  The old file's FOV is 0.589049.  The game used
+   fHorizontalFOV = 0.589049, fVerticalFOV = 0.75 times that = 0.441787, and
+   D3DXMatrixPerspectiveFovRH(0.441787, 4/3, 1, 1000).  That is a horizontal field of view of 0.581831 radians.
+   The converted camera says 0.785399, the exporter's 45 degrees, so IOXScene sets CCamera::mfFOV to 0.581831 and
+   doesn't use the file's.  Seen at z -48 from z 420, the screen is 280.2 by 210.2 units.  FindScreenPosition's
+   own rectangle, which the spawner and the off-screen tests use, is 273.0 by 202.1 (it uses the angles as if they
+   were a projection's, and a distance of 450).  It stays as it was, as one of the game's rules.
+
+   Lights: LevelOne holds three directional lights, FDirect01 0xF3E9CE, FDirect02 0x6DE881 (green) and FDirect03
+   0xCBCBCB.  The converted file has them, aimed along -z as the old ones shone along their -y.  The old engine lit
+   with them alone:
+   - LightConvert zeroes a light's ambient, and nothing sets D3DRS_AMBIENT.
+   - D3DRS_SPECULARENABLE is never turned on.
+   - So a surface is its diffuse colour (and texture) times the sum of the three lights.
+   Every object (player, enemies, boss) is lit by LevelOne's lights, as they were all in one CWorld.  RenderSceneFile
+   lights with its own, so its colours differ (the old frames' green tints are FDirect02).  Step 8 lights the scene
+   with LevelOne's three and checks the colours against the 2021 frames.
+
+   Vertex colours: Bomber and one LevelOne mesh have some, and OldDragonLib's IOX reader skips them.  Nothing is
+   lost: the old renderer's vertex formats (D3DFVF_NVERTEX, NT1, NT2) have no colour, so they were never drawn.
+
+   Meshes are found by name, not by place.  Each file keeps the 2003 names and order:
+     Bullets  PlayerBullet, GlowerBullet (Orange&Brown), FlasherBullet (Pink&Brown), bossBullet1 (small boss
+              bullet), Cylinder02 (big boss bullet).
+     Slider   pCube1_0Geo*01 (bottom), eRailSliderTopLeft01 (which the code calls the right), eRailSliderTopRight01
+              (the left).
+     Dragon   eDragonHead01, eDragonTail01 (13 tail instances per dragon).
+     PowerUps powerupCannister01 (smart bomb), weaponPowerup01, orbPowerup01.
+     Player   pPlayerCraft02, orb01 (two orb instances).
+     Boss     eBossDamage01 (undamaged body), eBossTurret02 (top turret), eBossRocket02 (top bomb), eBossTurret03
+              (bottom turret), eBossRocket01 (bottom bomb), eBossDamage02 (damaged body), Sphere01 (white eye).
+              The turrets and bombs hang under eBossDamage01Link, which BossOne moves.
+     Blade, Bomber, Turret, Spinner, Laser, Rocket: one mesh each (eBlade01, eBomber01, polySurface1_0Geo*02,
+              eSpinner01, Cylinder01, eRocket01).
+   Bullets.png beside the 2021 code: the five bullets are drawn in that order and look as the code's names say.
+
+   Textures: each .raw is 32-bit BGRA, top row first, the size its .rad says (all eight check).  Saved as they are
+   they make upright PNGs with the right colours (the explosion is orange, the titles read).  The 2003 loader
+   flipped them as it read them, and the HUD and title quads flipped them back with v 1 at the top.  So the
+   game's UVs have v upside down: the port uses v 0 at the top of each picture.  font.raw is the digits 0 to 9 in
+   16-pixel cells, then yellow.  explosion.raw is 8 frames of 64 pixels.  title1.raw credits the music as a remix
+   of "Baked Beams" by Thomas Mogensen (DRAX).
+
+   The 2021 build was built from a copy in the scratchpad, windowed and silent, with a hook drawing only LevelOne at
+   chosen positions and saving the back buffer.  Nothing of it is kept: step 8 compares the new frames with frames
+   taken the same way, by building that copy again (code\IOX\main.cpp: gbWindowed true, music and effects at 0;
+   IntoOblivion.cpp: CIntoOblivion::Run draws mpcWorld after mcLevel.Start(0) and SetPos(x), and saves with
+   GetBackBuffer and D3DXSaveSurfaceToFileA).
 
 1. The repository skeleton.  IntoOblivionX.props, IntoOblivion.sln (MSVC-x86, MSVC-x64, GCC-x64 rows), the app, an
    empty IntoOblivionLib and TestIntoOblivionLib, CMakeLists.txt, iox.py, .gitignore and .gitattributes as
