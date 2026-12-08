@@ -40,6 +40,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #define IOX_SNAPSHOT_X_VARIABLE		"IOX_SNAPSHOT_X"
 #define IOX_EXIT_VARIABLE			"IOX_EXIT"
 #define IOX_NO_VULKAN_VARIABLE		"IOX_NO_VULKAN"
+#define IOX_FULLSCREEN_VARIABLE		"IOX_FULLSCREEN"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -130,7 +131,13 @@ bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSound
 		mcComponentInput.AddGamepads();
 		mpWindow->SetComponentInput(&mcComponentInput);
 
+		//Alt+Enter goes borderless fullscreen and back; IOX_FULLSCREEN starts it so.
+		mbValid = mcComponentInput.BindKeys("Alt+Enter", CIC_ToggleFullscreen) && mbValid;
 		mpWindow->SetWindowSize(INTO_OBLIVION_WIDTH, INTO_OBLIVION_HEIGHT);
+		if (getenv(IOX_FULLSCREEN_VARIABLE) != NULL)
+		{
+			mpWindow->SetFullscreen(true);
+		}
 		mpWindow->GetFocus()->SetFocus(mpCanvas);
 	}
 	return mbValid;

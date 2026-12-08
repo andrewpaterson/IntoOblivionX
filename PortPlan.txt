@@ -355,10 +355,23 @@ that repository's rules: a design page for what's new, and the sweep before comm
 11. Fullscreen (question 4): a borderless window covering its monitor, on Windows and X11, toggled with
     Alt+Enter.  CommonLibraries' WindowLib, WinGdiLib and X11Lib, with VulkanWindowLib's swapchain remade on the
     resize.
+    DONE 2026-12-08 (CommonLibraries ba764a36a).  CWindow::SetFullscreen/ToggleFullscreen/IsFullscreen over a new
+    CNativeWindow::SetFullscreen virtual, for any program, a main window only, starting in a window, the display's
+    mode never changed.  WinGdiLib swaps to WS_POPUP over the monitor's whole rectangle and puts the style and
+    WINDOWPLACEMENT back (and eats Alt+Enter's WM_SYSCHAR beep); X11Lib sends EWMH's _NET_WM_STATE_FULLSCREEN (or
+    sets it before mapping); WinRefLib covers the reference screen.  Keys bound to the new CIC_ToggleFullscreen
+    command toggle it when nothing focussed takes them; the app binds Alt+Enter, and IOX_FULLSCREEN starts it
+    fullscreen.  VulkanSwapchain already remade itself when the size changed, so nothing was needed there.  Design
+    in WindowLib's Docs/libraries/windowlib/backends.md (Fullscreen).  TestWindowLib (26,241, with new tests in
+    TestRefWindowScreen and TestKeymap) and TestVulkanWindowLib (812) pass in Release x64; the X11 code compiles
+    with GCC in WSL but hasn't been run on an X server (step 12).  Checked live on a 2560x1440 monitor: Alt+Enter
+    goes to 2560x1440 and back to the same 640x480 window, Vulkan and -gdi; IOX_FULLSCREEN starts so; the
+    snapshot is unchanged.
 
 12. Checks.
     - Play it through, keyboard and gamepad, Vulkan and -gdi.
     - Build on Linux in WSL (GCC-x64), and run it if the display allows.
+      Alt+Enter there too: X11Lib's fullscreen (EWMH) has only been compiled.
     - TestIntoOblivionLib in Release x64 and Debug x64.
     - Add the new CommonLibraries tests to the suites they belong to.  A new suite only goes on the sweep list if I
       say so.
