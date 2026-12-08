@@ -72,12 +72,50 @@
     <IncludePath Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectDir)..\..\..\CommonLibraries\ThirdParty\Vulkan-Headers\include;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemGroup>
+    <ClCompile Include="IOXBlades.cpp" />
+    <ClCompile Include="IOXBoss.cpp" />
+    <ClCompile Include="IOXBullets.cpp" />
     <ClCompile Include="IOXCanvasDraw.cpp" />
+    <ClCompile Include="IOXControls.cpp" />
+    <ClCompile Include="IOXDragons.cpp" />
+    <ClCompile Include="IOXEffects.cpp" />
+    <ClCompile Include="IOXEnemy.cpp" />
+    <ClCompile Include="IOXGame.cpp" />
+    <ClCompile Include="IOXLasers.cpp" />
+    <ClCompile Include="IOXLevel.cpp" />
+    <ClCompile Include="IOXLevelCollision.cpp" />
+    <ClCompile Include="IOXPlayer.cpp" />
+    <ClCompile Include="IOXPowerUps.cpp" />
+    <ClCompile Include="IOXRockets.cpp" />
     <ClCompile Include="IOXScene.cpp" />
+    <ClCompile Include="IOXSliders.cpp" />
+    <ClCompile Include="IOXSounds.cpp" />
+    <ClCompile Include="IOXSpinners.cpp" />
+    <ClCompile Include="IOXStars.cpp" />
+    <ClCompile Include="IOXTurrets.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="IOXBlades.h" />
+    <ClInclude Include="IOXBoss.h" />
+    <ClInclude Include="IOXBullets.h" />
     <ClInclude Include="IOXCanvasDraw.h" />
+    <ClInclude Include="IOXControls.h" />
+    <ClInclude Include="IOXDragons.h" />
+    <ClInclude Include="IOXEffects.h" />
+    <ClInclude Include="IOXEnemy.h" />
+    <ClInclude Include="IOXGame.h" />
+    <ClInclude Include="IOXLasers.h" />
+    <ClInclude Include="IOXLevel.h" />
+    <ClInclude Include="IOXLevelCollision.h" />
+    <ClInclude Include="IOXPlayer.h" />
+    <ClInclude Include="IOXPowerUps.h" />
+    <ClInclude Include="IOXRockets.h" />
     <ClInclude Include="IOXScene.h" />
+    <ClInclude Include="IOXSliders.h" />
+    <ClInclude Include="IOXSounds.h" />
+    <ClInclude Include="IOXSpinners.h" />
+    <ClInclude Include="IOXStars.h" />
+    <ClInclude Include="IOXTurrets.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

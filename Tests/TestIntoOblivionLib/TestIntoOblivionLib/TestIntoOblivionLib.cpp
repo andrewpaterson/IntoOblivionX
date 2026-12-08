@@ -27,6 +27,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 
 
 void TestIOXScene(void);
+void TestIOXGame(void);
 
 
 int __cdecl main(void)
@@ -42,6 +43,7 @@ int __cdecl main(void)
 	DataIOInit();
 
 	TestIOXScene();
+	TestIOXGame();
 
 	DataIOKill();
 	MemoryKill();

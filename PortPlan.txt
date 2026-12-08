@@ -288,6 +288,25 @@ that repository's rules: a design page for what's new, and the sweep before comm
    e. Scoring, lives, restart points (150, 1650, 3300, 5200), the high score, cheats.
    Test: a whole scripted run, from the demo through to the boss's death in god mode, stepping only the game.
    Check counts and positions at chosen steps.
+   DONE 2026-12-08.  What there is, in Libraries\IntoOblivionLib (19 new pairs of files):
+   - IOXLevel (the constants, the screen's rectangle, CIOXLevel's scroll, CIOXSpawner with level one's 101 things:
+     7 power-ups, 8 blades, 23 turrets, 32 bombers, 7 sliders, 10 spinners, 8 rockets, 2 dragons, 4 lasers),
+     IOXControls, IOXSounds (what the game asks to be played: 21 effects and the song, for step 10), IOXEffects
+     (sparks and explosions, for step 8), IOXStars (the 1,000 stars of the title screens, for step 9).
+   - IOXLevelCollision: every face side of LevelOneCollision.DRG in x/y, in 100 buckets along x.
+   - IOXPlayer, IOXBullets, IOXEnemy (CIOXEnemyArray<M>, an array of one kind), IOXTurrets, IOXBlades (blades and
+     bombers), IOXSliders, IOXSpinners, IOXLasers, IOXRockets, IOXDragons, IOXPowerUps, IOXBoss.
+   - IOXGame: the states (demo, play, dying, exit), Advance cutting a frame into 1/120 s steps, the collisions,
+     scoring, lives, restart points, the high score file and the cheats.
+   Time (question 1): a step is 1/120 s.  What the 2003 game did once a frame is done in half a frame's measure each
+   step (IOX_FRAME_SHARE): the stick's push, ShiftToZero, the chances (1 in 2n a step for 1 in n a frame), the
+   rocket's climb; the dragon keeps twice the history.  A frame is played as at most 0.04 s, as GetFrameTime's 2.
+   Bugs (question 2) as ruled.  Choices made while building, put as questions 14 to 17.
+   Tests\TestIntoOblivionLib's TestIOXGame.cpp: the level and spawner, the walls at known places, the player, each
+   enemy kind on its own, hits and scoring and dying and restarting and game over, the boss beaten, the high score
+   file, Advance and the cheats, and the whole run: the demo for 10 s, then level one in god mode from its start to
+   the boss's death and back to the demo (19,000 steps), checking the step the boss comes on, that all 101 things
+   came, and the score.  273 checks, all passing in Release x64.
 
 8. The scene: IOXScene.  It gives each bullet and enemy its instance through CScene::AddInstance and
    RemoveInstance (step 6), the dragon's 14 segments, the orbs (shown and hidden), the boss through its connections (CScene::UpdateConnections), sparks and explosions as particles (step 4),
@@ -457,3 +476,32 @@ Questions
     a. (Recommended) Keep it as built.
     b. Take removed instances out, and have CRenderScene keep a mesh some other way (a spare counts as a use).
     ANSWERED 2026-12-08: (a), keep it as built.
+
+14. What's left on the screen when the demo comes back (step 7).  The 2003 game went back to the demo after game
+    over or the boss's death leaving the enemies, bullets, explosions and the boss where they were, frozen in the
+    demo's scrolling (they were no longer moved).  The port clears them: the demo shows only the level and its
+    titles.
+    a. (Recommended) Clear them, as built.
+    b. Leave them, as 2003.
+
+15. Saving the high score (step 7).  The 2003 game saved score.dat on game over only, so a high score made by
+    beating the boss was lost if the game was quit before a later game over.  The port saves it when either returns to
+    the demo (CIOXGame::mbHighScoreChanged, which the app saves when set).
+    a. (Recommended) Both, as built.
+    b. Game over only, as 2003.
+
+16. Where score.dat goes (step 10).  The 2003 game wrote it in the working folder, which is wherever the game was
+    started from.  cheat.txt is read from beside the program (as the plan says).
+    a. (Recommended) Beside the program, with cheat.txt.
+    b. The working folder, as 2003.
+    c. The user's own application data folder (%APPDATA%\IntoOblivion, ~/.local/share/IntoOblivion): always
+       writable, but not where a user would look.
+
+17. The song after the boss's death (step 7).  The 2003 game kept the in-game song playing into the demo after the
+    boss's death (it only went back to the theme after game over).  Built as 2003.
+    a. (Recommended) Keep it as 2003.
+    b. Cross-fade to the theme when the demo comes back.
+
+    Smaller choices made in step 7, kept unless you say otherwise: a dead player isn't hit by enemies; an enemy that
+    is going is not moved before it is taken away; the boss's bombs fall from where the boss was when its cannon
+    went; killing the boss kills what's on the screen with score, as 2003.

@@ -23,17 +23,8 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
 #include "SupportLib/Scene.h"
+#include "IOXLevel.h"
 
-
-//Where the 2003 game looked from (CLevel::Start): an eye at (x, 60, 420) looking along -z with y up, at the plane
-//everything moves on, z -48 (ZPOSITION).  Its lens was D3DXMatrixPerspectiveFovRH(0.441787, 4/3, 1, 1000), which is
-//IOX_FIELD_OF_VIEW across the width (PortPlan.txt step 0).  The level file's own camera says 45 degrees and isn't used.
-#define IOX_EYE_Y				60.0f
-#define IOX_EYE_Z				420.0f
-#define IOX_PLANE_Z				-48.0f
-#define IOX_FIELD_OF_VIEW		0.581831f
-#define IOX_LEVEL_START			150.0f	//The eye's x when a level starts.
-#define IOX_LEVEL_END			6180.0f	//Where the level stops scrolling for the boss.
 
 #define IOX_LEVEL_FILE			"LevelOne.DRG"
 
