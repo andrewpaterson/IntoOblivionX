@@ -211,8 +211,8 @@ that repository's rules: a design page for what's new, and the sweep before comm
    The windowed Vulkan and -gdi builds save the same frame as the Reference build, and the rasteriser's frame is
    the same on Windows and Linux.  Not checked by a program: the scrolling and Escape, which need a person at the
    window.
-   Left for later: the 4:3 rectangle of question 5 (the window is 640x480 and nothing stops it being resized), and
-   the converted camera, which stays in the scene unused.
+   Left for later: the 4:3 rectangle of question 5 (built in step 9: CIOXScreenContainer), and the converted camera,
+   which stays in the scene unused.
 
 2. The data.
    - Textures as PNGs in Data\Textures, made by a small Tools\ConvertTextures program, which the README names.
@@ -356,7 +356,7 @@ that repository's rules: a design page for what's new, and the sweep before comm
 11. Fullscreen (question 4): a borderless window covering its monitor, on Windows and X11, toggled with
     Alt+Enter.  CommonLibraries' WindowLib, WinGdiLib and X11Lib, with VulkanWindowLib's swapchain remade on the
     resize.
-    DONE 2026-12-08 (CommonLibraries ba764a36a).  CWindow::SetFullscreen/ToggleFullscreen/IsFullscreen over a new
+    DONE 2026-12-08 (CommonLibraries 1a8f1f5d2).  CWindow::SetFullscreen/ToggleFullscreen/IsFullscreen over a new
     CNativeWindow::SetFullscreen virtual, for any program, a main window only, starting in a window, the display's
     mode never changed.  WinGdiLib swaps to WS_POPUP over the monitor's whole rectangle and puts the style and
     WINDOWPLACEMENT back (and eats Alt+Enter's WM_SYSCHAR beep); X11Lib sends EWMH's _NET_WM_STATE_FULLSCREEN (or
@@ -376,6 +376,24 @@ that repository's rules: a design page for what's new, and the sweep before comm
     - TestIntoOblivionLib in Release x64 and Debug x64.
     - Add the new CommonLibraries tests to the suites they belong to.  A new suite only goes on the sweep list if I
       say so.
+    DONE 2026-12-09.
+    - Played by you on Windows (Vulkan, keyboard) to the boss and through it, with cheat.txt's god mode and speed:
+      "First time the boss has worked properly in 23 years!"  The high score was saved to score.dat.  No gamepad was
+      connected (XInput saw none), so the pad has only been checked by the tests; the keyboard starts a game on Right
+      Control let go, as 2003, and the keyboard's A does nothing.
+    - Linux, GCC 15 in WSL, built in the Linux home: the game, IntoOblivionRef and TestIntoOblivionLib build (only
+      BaseLib's old Vec*.h -Wtemplate-id-cdtor warnings).  TestIntoOblivionLib failed 2 of 468 there:
+      TestIOXGamePlayer expected the orbs exactly 28 above and below the ship, but their speed across wobbles by a
+      step about the ship's (fOrbVelocity isn't reset by Restart, as 2003) and where it stops depends on the
+      compiler's rounding.  The test now checks what is fixed: 28 from the ship, mirrored in y, leaning less than 1%.
+      468 pass on Linux, and in Release x64 and Debug x64 (13 minutes) on Windows.
+    - The game run on WSLg's X server (2560x1440, its window manager has _NET_WM_STATE_FULLSCREEN): Vulkan, no
+      errors or warnings in its log; Alt+Enter (xdotool) goes to 0,0 2560x1440 with _NET_WM_STATE_FULLSCREEN and back
+      to the same place at 640x480; Escape fades out and exits 0.
+    - The Reference frame on Linux has the Windows Reference frame's shapes; 10,379 lit pixels differ by at most 7
+      (of 255), the lights' float rounding under GCC against MSVC's /fp:fast.  Left as it is.
+    - CommonLibraries: the port's one new test file, TestXMPlayer.cpp, is in TestSupportLib's main, vcxproj and
+      filters; the rest went into existing suites' files.  Nothing to add.
 
 Not ported: D3D's COLLISION_RENDER (step 8 could draw the edges under a debug key if wanted), LevelTwo (no data),
 GS_LevelEnter (never used), congratulations.rad (never loaded; "Print Well Done" was never written), the .drg.json

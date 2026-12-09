@@ -248,6 +248,8 @@ void TestIOXGamePlayer(void)
 	int32			i;
 	float32			fX;
 	SFloat32Vec3	sPosition;
+	float32			fOrbX;
+	float32			fOrbY;
 
 	cLevel.Init();
 	cLevel.Start(0.0f);
@@ -305,8 +307,14 @@ void TestIOXGamePlayer(void)
 	sPlayer.Move(IOX_STEP_TIME, &sRect, 0.0f, 0.0f, 0.0f);
 	AssertInt(9, sPlayer.iMaxBullets);
 	AssertInt(2, sPlayer.iOrbs);
-	AssertFloat(IOX_ORB_DISTANCE, (float32)fabs(sPlayer.asOrbs[0].y - sPlayer.sMatrix.pos.y), 3);
-	AssertFloat(-IOX_ORB_DISTANCE, sPlayer.asOrbs[1].y - sPlayer.sMatrix.pos.y, 3);
+	//The orbs are their distance from the ship, one above and one below.  They lean a little by the orbs' speed
+	//across, which wobbles by a step about the ship's (as 2003's did), ending wherever the compiler's rounding leaves it.
+	fOrbX = sPlayer.asOrbs[0].x - sPlayer.sMatrix.pos.x;
+	fOrbY = sPlayer.asOrbs[0].y - sPlayer.sMatrix.pos.y;
+	AssertFloat(IOX_ORB_DISTANCE, sqrtf(fOrbX * fOrbX + fOrbY * fOrbY), 3);
+	AssertTrue(fOrbY > IOX_ORB_DISTANCE * 0.99f);
+	AssertFloat(fOrbX, sPlayer.asOrbs[1].x - sPlayer.sMatrix.pos.x, 3);
+	AssertFloat(-fOrbY, sPlayer.asOrbs[1].y - sPlayer.sMatrix.pos.y, 3);
 	AssertTrue(sPlayer.Fire(&cBullets));
 	AssertInt(4, sPlayer.iBullets);
 	AssertSize(4, cBullets.NumBullets(IOXBT_Player));
