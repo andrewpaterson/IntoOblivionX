@@ -20,6 +20,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #ifdef LINUX_GNU
 #include "BaseLib/GlobalMemory.h"
+#include "BaseLib/GlobalMemoryAllocator.h"
 #include "BaseLib/StringHelper.h"
 #include "StandardLib/Objects.h"
 #include "X11Lib/X11WindowFactory.h"
