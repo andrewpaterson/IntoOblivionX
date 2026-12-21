@@ -4,9 +4,6 @@
     <Filter Include="Source">
       <UniqueIdentifier>{e015ddb2-0a2f-422a-823e-2e40b952d523}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Headers">
-      <UniqueIdentifier>{a789727e-e57e-4823-bab6-c81a7a64b387}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestIntoOblivionLib.cpp">
