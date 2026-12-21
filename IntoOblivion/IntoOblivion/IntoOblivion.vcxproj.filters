@@ -4,30 +4,33 @@
     <Filter Include="Source">
       <UniqueIdentifier>{9713f859-854b-4b76-9f72-612961ee2c09}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\App">
+      <UniqueIdentifier>{abb36d90-be86-499c-81f7-09acc8afded2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="IntoOblivion_Windows.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="IntoOblivion_Linux.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="IntoOblivionRef.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="IntoOblivionApp.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
     <ClCompile Include="IntoOblivionTick.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="IntoOblivionApp.h">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClInclude>
     <ClInclude Include="IntoOblivionTick.h">
-      <Filter>Source</Filter>
+      <Filter>Source\App</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

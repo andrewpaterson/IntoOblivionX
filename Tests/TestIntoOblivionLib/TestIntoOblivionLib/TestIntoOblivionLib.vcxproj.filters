@@ -4,22 +4,31 @@
     <Filter Include="Source">
       <UniqueIdentifier>{e015ddb2-0a2f-422a-823e-2e40b952d523}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game">
+      <UniqueIdentifier>{f6bb34cf-7241-405c-8965-ac3f871f9c2f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Drawing">
+      <UniqueIdentifier>{817d88b4-0539-45af-ad8e-47a2036290e3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Sound">
+      <UniqueIdentifier>{103b2d57-c1a0-4257-9ddd-fb4de329e1f5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="TestIntoOblivionLib.cpp">
       <Filter>Source</Filter>
     </ClCompile>
     <ClCompile Include="TestIOXAudio.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Sound</Filter>
     </ClCompile>
     <ClCompile Include="TestIOXGame.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClCompile>
     <ClCompile Include="TestIOXHud.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClCompile>
     <ClCompile Include="TestIOXScene.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

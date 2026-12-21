@@ -4,159 +4,177 @@
     <Filter Include="Source">
       <UniqueIdentifier>{0f5cc5a9-383a-4107-a086-04af6db0b6e8}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Game">
+      <UniqueIdentifier>{2513ec1c-9292-462b-8213-575728cad13a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Enemies">
+      <UniqueIdentifier>{05a0b169-bd51-4cc7-bc76-4ab8d58737b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Level">
+      <UniqueIdentifier>{7c193a4e-0394-4fdb-b32b-f750b6a5d329}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Drawing">
+      <UniqueIdentifier>{41bab7c1-3ac1-4a3e-a101-b1142f43fbc1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Sound">
+      <UniqueIdentifier>{01a7ec47-6de8-44b0-be52-b70b532e2667}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Input">
+      <UniqueIdentifier>{2c9c34d4-28ff-418f-a542-89883735df94}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="IOXAudio.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Sound</Filter>
     </ClCompile>
     <ClCompile Include="IOXBlades.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="IOXBoss.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="IOXBullets.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClCompile>
     <ClCompile Include="IOXCanvasDraw.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClCompile>
     <ClCompile Include="IOXControls.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClCompile>
     <ClCompile Include="IOXDragons.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="IOXEffects.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClCompile>
     <ClCompile Include="IOXEnemy.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="IOXGame.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClCompile>
     <ClCompile Include="IOXHud.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClCompile>
     <ClCompile Include="IOXInput.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Input</Filter>
     </ClCompile>
     <ClCompile Include="IOXLasers.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="IOXLevel.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Level</Filter>
     </ClCompile>
     <ClCompile Include="IOXLevelCollision.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Level</Filter>
     </ClCompile>
     <ClCompile Include="IOXPlayer.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClCompile>
     <ClCompile Include="IOXPowerUps.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClCompile>
     <ClCompile Include="IOXRockets.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="IOXScene.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClCompile>
     <ClCompile Include="IOXScreenContainer.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClCompile>
     <ClCompile Include="IOXSliders.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="IOXSounds.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Sound</Filter>
     </ClCompile>
     <ClCompile Include="IOXSpinners.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClCompile>
     <ClCompile Include="IOXStars.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClCompile>
     <ClCompile Include="IOXTurrets.cpp">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="IOXAudio.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Sound</Filter>
     </ClInclude>
     <ClInclude Include="IOXBlades.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="IOXBoss.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="IOXBullets.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClInclude>
     <ClInclude Include="IOXCanvasDraw.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClInclude>
     <ClInclude Include="IOXControls.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClInclude>
     <ClInclude Include="IOXDragons.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="IOXEffects.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClInclude>
     <ClInclude Include="IOXEnemy.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="IOXGame.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClInclude>
     <ClInclude Include="IOXHud.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClInclude>
     <ClInclude Include="IOXInput.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Input</Filter>
     </ClInclude>
     <ClInclude Include="IOXLasers.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="IOXLevel.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Level</Filter>
     </ClInclude>
     <ClInclude Include="IOXLevelCollision.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Level</Filter>
     </ClInclude>
     <ClInclude Include="IOXPlayer.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClInclude>
     <ClInclude Include="IOXPowerUps.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Game</Filter>
     </ClInclude>
     <ClInclude Include="IOXRockets.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="IOXScene.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClInclude>
     <ClInclude Include="IOXScreenContainer.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClInclude>
     <ClInclude Include="IOXSliders.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="IOXSounds.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Sound</Filter>
     </ClInclude>
     <ClInclude Include="IOXSpinners.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClInclude>
     <ClInclude Include="IOXStars.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Drawing</Filter>
     </ClInclude>
     <ClInclude Include="IOXTurrets.h">
-      <Filter>Source</Filter>
+      <Filter>Source\Enemies</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
