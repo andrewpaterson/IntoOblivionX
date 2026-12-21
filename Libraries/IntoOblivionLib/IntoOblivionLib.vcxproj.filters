@@ -4,9 +4,6 @@
     <Filter Include="Source">
       <UniqueIdentifier>{0f5cc5a9-383a-4107-a086-04af6db0b6e8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Headers">
-      <UniqueIdentifier>{48f28ac7-a04f-4407-9cbc-5b968ea60c51}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="IOXAudio.cpp">
@@ -87,79 +84,79 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="IOXAudio.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXBlades.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXBoss.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXBullets.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXCanvasDraw.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXControls.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXDragons.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXEffects.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXEnemy.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXGame.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXHud.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXInput.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXLasers.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXLevel.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXLevelCollision.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXPlayer.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXPowerUps.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXRockets.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXScene.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXScreenContainer.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXSliders.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXSounds.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXSpinners.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXStars.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IOXTurrets.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

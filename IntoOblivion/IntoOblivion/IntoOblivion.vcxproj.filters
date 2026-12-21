@@ -4,9 +4,6 @@
     <Filter Include="Source">
       <UniqueIdentifier>{9713f859-854b-4b76-9f72-612961ee2c09}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Headers">
-      <UniqueIdentifier>{2b3219c9-2e20-4cbe-9464-cfe095d45598}</UniqueIdentifier>
-    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="IntoOblivion_Windows.cpp">
@@ -27,10 +24,10 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="IntoOblivionApp.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="IntoOblivionTick.h">
-      <Filter>Headers</Filter>
+      <Filter>Source</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
