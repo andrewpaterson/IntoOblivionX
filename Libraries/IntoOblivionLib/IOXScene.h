@@ -83,7 +83,7 @@ enum EIOXBossPart
 };
 
 
-//Instances of one mesh that come and go, as StarControlRedux's CBattleInstances: between Begin and End each Place
+//Instances of one mesh that come and go, as StarControlRedux's CMeleeInstances: between Begin and End each Place
 //moves the next of those shown to where it's told, or adds one to the scene (CScene::AddInstance) if all are placed;
 //End removes those that weren't placed this time (CScene::RemoveInstance), which the scene keeps hidden as spares.
 class CIOXInstances : public CObject
