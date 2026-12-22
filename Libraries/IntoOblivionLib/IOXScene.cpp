@@ -227,7 +227,7 @@ static Ptr<CScene> IOXSceneReadFile(const char* szDirectory, const char* szFile)
 
 	szFilename.Init(szDirectory);
 	cFileUtil.AppendToPath(&szFilename, szFile);
-	pScene = OMalloc<CScene>();
+	pScene = OTMalloc<CScene>();
 	bResult = pScene->ReadFile(szFilename.Text());
 	szFilename.Kill();
 	if (!bResult)
@@ -263,7 +263,7 @@ static Ptr<CMaterial> IOXSceneGlowMaterial(const char* szDirectory, const char* 
 
 	szFilename.Init(szDirectory);
 	cFileUtil.AppendToPath(&szFilename, szFile);
-	pSource = ReadImage(szFilename.Text());
+	pSource = ReadImage(LT_Transient, szFilename.Text());
 	szFilename.Kill();
 	if (pSource.IsNull())
 	{
@@ -272,7 +272,7 @@ static Ptr<CMaterial> IOXSceneGlowMaterial(const char* szDirectory, const char* 
 
 	uiWidth = pSource->GetWidth();
 	uiHeight = pSource->GetHeight();
-	pImage = OMalloc<CImage>(uiWidth, uiHeight, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
+	pImage = OTMalloc<CImage>(uiWidth, uiHeight, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
 	pcAccessor = CImageAccessorCreator::Create(&pSource, PT_uint8, IMAGE_DIFFUSE_RED, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_BLUE, IMAGE_OPACITY, CHANNEL_STOP);
 	puiTexel = (uint8*)pImage->GetData();
 	for (y = 0; y < uiHeight; y++)
@@ -289,7 +289,7 @@ static Ptr<CMaterial> IOXSceneGlowMaterial(const char* szDirectory, const char* 
 	}
 	pcAccessor->Kill();
 
-	pMaterial = OMalloc<CMaterial>();
+	pMaterial = OTMalloc<CMaterial>();
 	pMaterial->mszName.Append(szFile);
 	pMaterial->msProperties.mcDiffuseColour.Init(1.0f, 1.0f, 1.0f, 1.0f);
 	pMaterial->msProperties.meOpacity = MO_Additive;
@@ -343,7 +343,7 @@ void CIOXScene::Init(void)
 {
 	PreInit();
 
-	mpScene = OMalloc<CScene>();
+	mpScene = OTMalloc<CScene>();
 	mfEyeX = IOX_LEVEL_START;
 	mapMeshes.Init();
 	mapBoss.Init();
@@ -352,7 +352,7 @@ void CIOXScene::Init(void)
 	mpSparks = NULL;
 	mpExplosions = NULL;
 	mpStars = NULL;
-	mpHud = OMalloc<CIOXHud>();
+	mpHud = OTMalloc<CIOXHud>();
 
 	PostInit();
 }
@@ -410,7 +410,7 @@ bool CIOXScene::Read(const char* szMeshDirectory, const char* szTextureDirectory
 		}
 	}
 
-	mpScene = OMalloc<CScene>();
+	mpScene = OTMalloc<CScene>();
 	mapMeshes.RemoveAll();
 	mapBoss.RemoveAll();
 	mpSparks = NULL;
@@ -449,7 +449,7 @@ bool CIOXScene::ReadMeshes(const char* szMeshDirectory)
 		{
 			return false;
 		}
-		mapMeshes.Add(OMalloc<CIOXInstances>(mpScene, pEditor));
+		mapMeshes.Add(OTMalloc<CIOXInstances>(mpScene, pEditor));
 	}
 	return true;
 }
@@ -526,16 +526,16 @@ bool CIOXScene::ReadParticles(const char* szTextureDirectory)
 		return false;
 	}
 
-	mpStars = OMalloc<CSceneParticles>();
+	mpStars = OTMalloc<CSceneParticles>();
 	mpStars->mszName.Append("Stars");
 	mpScene->mapParticles.Add(mpStars);
 
-	mpSparks = OMalloc<CSceneParticles>();
+	mpSparks = OTMalloc<CSceneParticles>();
 	mpSparks->mszName.Append("Sparks");
 	mpSparks->mpMaterial = pSpark;
 	mpScene->mapParticles.Add(mpSparks);
 
-	mpExplosions = OMalloc<CSceneParticles>();
+	mpExplosions = OTMalloc<CSceneParticles>();
 	mpExplosions->mszName.Append("Explosions");
 	mpExplosions->mpMaterial = pExplosion;
 	mpScene->mapParticles.Add(mpExplosions);

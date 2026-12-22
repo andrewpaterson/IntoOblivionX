@@ -120,7 +120,7 @@ bool CIOXAudio::Read(const char* szSoundDirectory, const char* szMusicDirectory)
 	{
 		szFilename.Init(szSoundDirectory);
 		cFileUtil.AppendToPath(&szFilename, IOXSoundFilename((EIOXSound)i));
-		pSound = LoadWAV(szFilename.Text());
+		pSound = LoadWAV(LT_Transient, szFilename.Text());
 		szFilename.Kill();
 		if (pSound.IsNull())
 		{
@@ -133,7 +133,7 @@ bool CIOXAudio::Read(const char* szSoundDirectory, const char* szMusicDirectory)
 	{
 		szFilename.Init(szMusicDirectory);
 		cFileUtil.AppendToPath(&szFilename, IOXSongFilename((EIOXSong)(i + 1)));
-		pSong = LoadXM(szFilename.Text());
+		pSong = LoadXM(LT_Transient, szFilename.Text());
 		szFilename.Kill();
 		if (pSong.IsNull())
 		{
@@ -262,7 +262,7 @@ void CIOXAudio::PlayEffect(EIOXSound eSound, bool bStopLast)
 		mapLast[eSound]->Stop();
 		maiStopped[eSound]++;
 	}
-	pVoice = OMalloc<CSoundCelVoice>(mapEffects.Get(eSound), SOUND_CEL_NO_LOOP);
+	pVoice = OTMalloc<CSoundCelVoice>(mapEffects.Get(eSound), SOUND_CEL_NO_LOOP);
 	mapLast[eSound] = pVoice;
 	maiStarted[eSound]++;
 	AddVoice(pVoice);
@@ -293,7 +293,7 @@ void CIOXAudio::StartFade(EIOXSong eSong, float32 fFadeSeconds)
 	if ((eSong != IOXSONG_None) && (uiSong < mapSongs.NumElements()))
 	{
 		uiSampleRate = mpMixer.IsNotNull() ? mpMixer->GetSampleRate() : IOX_AUDIO_SAMPLE_RATE;
-		mpSongVoice = OMalloc<CModuleVoice>(mapSongs.Get(uiSong), uiSampleRate, true);
+		mpSongVoice = OTMalloc<CModuleVoice>(mapSongs.Get(uiSong), uiSampleRate, true);
 		mpSongVoice->SetVolume(0.0);
 		AddVoice(mpSongVoice);
 	}

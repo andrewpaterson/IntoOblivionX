@@ -158,7 +158,7 @@ bool ConvertTexture(const char* szRadFilename, const char* szDirectory)
 		return false;
 	}
 
-	pImage = OMalloc<CImage>((uint32)sFile.iWidth, (uint32)sFile.iHeight, PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_OPACITY, CHANNEL_STOP);
+	pImage = OTMalloc<CImage>((uint32)sFile.iWidth, (uint32)sFile.iHeight, PT_uint8, IMAGE_DIFFUSE_BLUE, IMAGE_DIFFUSE_GREEN, IMAGE_DIFFUSE_RED, IMAGE_OPACITY, CHANNEL_STOP);
 	memcpy(pImage->GetData(), pvPixels, uiExpected);
 	free(pvPixels);
 

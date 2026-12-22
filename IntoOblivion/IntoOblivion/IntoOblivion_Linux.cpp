@@ -62,7 +62,7 @@ int main(int argc, char* argv[])
 		//Rooted while the game runs.  Its windows hold it too, so it's freed after the last of them.
 		pNativeFactory = CreateVulkanOrX11WindowFactory(bVulkan, &gcMemoryAllocator, (const char*)NULL);
 		ORoot()->Add(pNativeFactory);
-		pSoundFactory = OMalloc<CPulseAudioSoundFactory>(&gcMemoryAllocator);
+		pSoundFactory = OTMalloc<CPulseAudioSoundFactory>(&gcMemoryAllocator);
 		ORoot()->Add(pSoundFactory);
 		bResult = pNativeFactory->IsOpen();
 		if (bResult)

@@ -82,15 +82,15 @@ bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSound
 	uint32			uiSeed;
 
 	sBlack = Set32BitColour((uint8)0, (uint8)0, (uint8)0);
-	mpWindow = OMalloc<CWindow>("Into Oblivion", pcNativeFactory, pcSoundFactory, OMalloc<CIntoOblivionTick>(this), OMalloc<CClearCanvasDraw>(sBlack), CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
+	mpWindow = OTMalloc<CWindow>("Into Oblivion", pcNativeFactory, pcSoundFactory, OTMalloc<CIntoOblivionTick>(this), OTMalloc<CClearCanvasDraw>(sBlack), CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
 	mpWindow->SetContinuous(true);
 	mpWindow->SetCloseApprover(this, &CIntoOblivionApp::ApproveClose);
 
 	uiSeed = (miSnapshotTicks >= 0) ? INTO_OBLIVION_SNAPSHOT_SEED : (uint32)time(NULL);
 	mcGame.Init(uiSeed);
 	mbGame = true;
-	mpScene = OMalloc<CIOXScene>();
-	mpAudio = OMalloc<CIOXAudio>(mpWindow->GetSoundMixer());
+	mpScene = OTMalloc<CIOXScene>();
+	mpAudio = OTMalloc<CIOXAudio>(mpWindow->GetSoundMixer());
 	mbValid = mcGame.Read(INTO_OBLIVION_MESH_DIRECTORY) && mpScene->Read(INTO_OBLIVION_MESH_DIRECTORY, INTO_OBLIVION_TEXTURE_DIRECTORY) &&
 			  mpAudio->Read(INTO_OBLIVION_SOUND_DIRECTORY, INTO_OBLIVION_MUSIC_DIRECTORY);
 	if (mbValid)
@@ -107,23 +107,23 @@ bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSound
 		mpScene->Update(&mcGame);
 
 		//Nothing in the window is a widget, so the theme has no font: it only gives the scene its background.
-		mpTheme = OMalloc<CWindowTheme>(Ptr<CFont>());
+		mpTheme = OTMalloc<CWindowTheme>(Ptr<CFont>());
 		mpTheme->SetColour(TC_Editor, sBlack);
-		mpDraw = OMalloc<CIOXCanvasDraw>(mpWindow, mpTheme, mpScene, getenv(IOX_NO_VULKAN_VARIABLE) == NULL);
-		mpCanvas = OMalloc<CCanvas>(mpWindow, mpDraw);
+		mpDraw = OTMalloc<CIOXCanvasDraw>(mpWindow, mpTheme, mpScene, getenv(IOX_NO_VULKAN_VARIABLE) == NULL);
+		mpCanvas = OTMalloc<CCanvas>(mpWindow, mpDraw);
 		mpCanvas->SetAlignment(CSH_Stretch, CSV_Stretch);
 		mpCanvas->SetCanGetFocus(true);
 		mpCanvas->AddInputAction(IAF_KeyDown, "Escape", this, &CIntoOblivionApp::EscapeAction);
 
-		mpMain = OMalloc<CIOXScreenContainer>(mpWindow);
+		mpMain = OTMalloc<CIOXScreenContainer>(mpWindow);
 		mpMain->SetAlignment(CSH_Stretch, CSV_Stretch);
 		mpMain->AddComponent(mpCanvas);
 		mpWindow->SetContainer(mpMain);
 
-		mpInput = OMalloc<CInput>((CNativeInput*)NULL);
+		mpInput = OTMalloc<CInput>((CNativeInput*)NULL);
 		mbValid = mpInput->Read((char*)szInputDirectory);
 		mpInput->AddNativeInput(pcNativeInput);
-		mpInputSource = OMalloc<CWindowInputSource>(mpInput);
+		mpInputSource = OTMalloc<CWindowInputSource>(mpInput);
 		mcComponentInput.Init(&mpInputSource, &mpWindow);
 		mbInputs = true;
 		mcComponentInput.AddKeyboards();
@@ -453,7 +453,7 @@ bool RunIntoOblivionApp(CNativeWindowFactory* pcNativeFactory, CNativeSoundFacto
 	Ptr<CIntoOblivionApp>	pApp;
 	bool					bResult;
 
-	pApp = OMalloc<CIntoOblivionApp>();
+	pApp = OTMalloc<CIntoOblivionApp>();
 	ORoot()->Add(pApp);
 	bResult = pApp->Setup(pcNativeFactory, pcSoundFactory, pcNativeInput, szInputDirectory);
 	bResult = bResult && pApp->Run();

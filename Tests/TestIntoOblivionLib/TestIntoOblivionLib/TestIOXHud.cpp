@@ -20,6 +20,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/GlobalMemory.h"
+#include "BaseLib/GlobalMemoryAllocator.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
 #include "SupportLib/ImageReader.h"
@@ -130,7 +131,7 @@ static bool TestIOXHudDrawnAt(Ptr<CImage> pCanvasImage, int32 iCanvasX, int32 iC
 
 	szFilename.Init(TEST_IOX_HUD_TEXTURES);
 	cFileUtil.AppendToPath(&szFilename, szFile);
-	pPicture = ReadImage(szFilename.Text());
+	pPicture = ReadImage(LT_Transient, szFilename.Text());
 	szFilename.Kill();
 	if (pPicture.IsNull())
 	{
@@ -220,7 +221,7 @@ void TestIOXHudUpdate(void)
 		Ptr<CIOXHud>	pHud;
 
 		cGame.Init(TEST_IOX_HUD_SEED);
-		pHud = OMalloc<CIOXHud>();
+		pHud = OTMalloc<CIOXHud>();
 		AssertFalse(pHud->IsRead());
 		AssertTrue(pHud->Read(TEST_IOX_HUD_TEXTURES));
 		AssertTrue(pHud->IsRead());
@@ -287,20 +288,20 @@ void TestIOXHudDrawn(void)
 		cGame.meState = IOXGS_Demo;
 		cGame.miTitle = 0;
 
-		pNativeFactory = OMalloc<CWinRefWindowFactory>(&gcMemoryAllocator, TEST_IOX_HUD_WIDTH, TEST_IOX_HUD_HEIGHT, szDirectory);
-		pWindow = OMalloc<CWindow>("Into Oblivion", &pNativeFactory, OMalloc<CTestIOXHudTick>(), pNull, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);  //As the app's.
+		pNativeFactory = OTMalloc<CWinRefWindowFactory>(&gcMemoryAllocator, TEST_IOX_HUD_WIDTH, TEST_IOX_HUD_HEIGHT, szDirectory);
+		pWindow = OTMalloc<CWindow>("Into Oblivion", &pNativeFactory, OTMalloc<CTestIOXHudTick>(), pNull, CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);  //As the app's.
 		ORoot()->Add(pWindow);
 
-		pScene = OMalloc<CIOXScene>();
+		pScene = OTMalloc<CIOXScene>();
 		AssertTrue(pScene->Read(TEST_IOX_HUD_MESHES, TEST_IOX_HUD_TEXTURES));
 		pScene->GetHud()->Update(&cGame);
-		pTheme = OMalloc<CWindowTheme>(Ptr<CFont>());
+		pTheme = OTMalloc<CWindowTheme>(Ptr<CFont>());
 		pTheme->SetColour(TC_Editor, Set32BitColour((uint8)0, (uint8)0, (uint8)0));
-		pDraw = OMalloc<CIOXCanvasDraw>(pWindow, pTheme, pScene, false);
+		pDraw = OTMalloc<CIOXCanvasDraw>(pWindow, pTheme, pScene, false);
 
-		pCanvas = OMalloc<CCanvas>(pWindow, pDraw);
+		pCanvas = OTMalloc<CCanvas>(pWindow, pDraw);
 		pCanvas->SetAlignment(CSH_Stretch, CSV_Stretch);
-		pScreen = OMalloc<CIOXScreenContainer>(pWindow);
+		pScreen = OTMalloc<CIOXScreenContainer>(pWindow);
 		pScreen->SetAlignment(CSH_Stretch, CSV_Stretch);
 		pScreen->AddComponent(pCanvas);
 		pWindow->SetContainer(pScreen);

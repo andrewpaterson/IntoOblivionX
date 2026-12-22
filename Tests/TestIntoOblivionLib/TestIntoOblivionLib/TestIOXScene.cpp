@@ -20,6 +20,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/GlobalMemory.h"
+#include "BaseLib/GlobalMemoryAllocator.h"
 #include "BaseLib/Logger.h"
 #include "StandardLib/ClassDefines.h"
 #include "StandardLib/Objects.h"
@@ -113,7 +114,7 @@ void TestIOXSceneRead(void)
 		Ptr<CIOXScene>	pScene;
 		SLogConfig		sLogConfig;
 
-		pScene = OMalloc<CIOXScene>();
+		pScene = OTMalloc<CIOXScene>();
 		AssertFloat(IOX_LEVEL_START, pScene->GetEyeX(), 3);
 		AssertTrue(pScene->GetScene()->mapInstances.IsEmpty());
 
@@ -162,7 +163,7 @@ void TestIOXSceneUpdate(void)
 		SFloat32Vec3		sPosition;
 		float32				fTopX;
 
-		pScene = OMalloc<CIOXScene>();
+		pScene = OTMalloc<CIOXScene>();
 		ORoot()->Add(pScene);
 		AssertTrue(pScene->Read(TEST_IOX_MESHES, TEST_IOX_TEXTURES));
 		AssertTrue(pScene->GetScene()->mapInstances.NumElements() > IOXBP_Count);
@@ -299,20 +300,20 @@ void TestIOXSceneDrawn(void)
 		SFloat32Vec3			sTopLeft;
 		SFloat32Vec3			sBottomRight;
 
-		pNativeFactory = OMalloc<CWinRefWindowFactory>(&gcMemoryAllocator, TEST_IOX_WIDTH, TEST_IOX_HEIGHT, szDirectory);
-		pWindow = OMalloc<CWindow>("Into Oblivion", &pNativeFactory, OMalloc<CTestIOXSceneTick>(), pNull, CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
+		pNativeFactory = OTMalloc<CWinRefWindowFactory>(&gcMemoryAllocator, TEST_IOX_WIDTH, TEST_IOX_HEIGHT, szDirectory);
+		pWindow = OTMalloc<CWindow>("Into Oblivion", &pNativeFactory, OTMalloc<CTestIOXSceneTick>(), pNull, CFT_RGB, CCO_RGB, CRGB_24bit, ARGB_None);
 		ORoot()->Add(pWindow);
 
-		pScene = OMalloc<CIOXScene>();
+		pScene = OTMalloc<CIOXScene>();
 		AssertTrue(pScene->Read(TEST_IOX_MESHES, TEST_IOX_TEXTURES));
-		pTheme = OMalloc<CWindowTheme>(Ptr<CFont>());
+		pTheme = OTMalloc<CWindowTheme>(Ptr<CFont>());
 		pTheme->SetColour(TC_Editor, Set32BitColour((uint8)0, (uint8)0, (uint8)0));
-		pDraw = OMalloc<CIOXCanvasDraw>(pWindow, pTheme, pScene, false);
+		pDraw = OTMalloc<CIOXCanvasDraw>(pWindow, pTheme, pScene, false);
 		AssertFalse(pDraw->IsVulkan());
 
-		pCanvas = OMalloc<CCanvas>(pWindow, pDraw);
+		pCanvas = OTMalloc<CCanvas>(pWindow, pDraw);
 		pCanvas->SetAlignment(CSH_Stretch, CSV_Stretch);
-		pGrid = OMalloc<CGridContainer>(pWindow);
+		pGrid = OTMalloc<CGridContainer>(pWindow);
 		pGrid->SetAlignment(CSH_Stretch, CSV_Stretch);
 		pGrid->AddComponent(pCanvas, 0, 0, 1, 1, 1, 1);
 		pWindow->SetContainer(pGrid);

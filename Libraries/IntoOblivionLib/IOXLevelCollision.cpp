@@ -169,7 +169,7 @@ bool CIOXLevelCollision::Read(const char* szMeshDirectory)
 
 	szFilename.Init(szMeshDirectory);
 	cFileUtil.AppendToPath(&szFilename, IOX_COLLISION_FILE);
-	pScene = OMalloc<CScene>();
+	pScene = OTMalloc<CScene>();
 	bResult = pScene->ReadFile(szFilename.Text());
 	szFilename.Kill();
 	if (!bResult)

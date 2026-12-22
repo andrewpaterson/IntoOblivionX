@@ -22,6 +22,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include <windows.h>
 #include "BaseLib/LeakDetector.h"
 #include "BaseLib/GlobalMemory.h"
+#include "BaseLib/GlobalMemoryAllocator.h"
 #include "BaseLib/Chars.h"
 #include "StandardLib/Objects.h"
 #include "WinGdiLib/WinGDIWindowFactory.h"
@@ -57,7 +58,7 @@ int PASCAL WinMain(HINSTANCE hInstance,	HINSTANCE hPrevInstance, LPTSTR lpCmdLin
 		pNativeFactory = CreateVulkanOrGDIWindowFactory(!szCommandLine.Contains("-gdi"), &gcMemoryAllocator, hInstance, hPrevInstance, nCmdShow, "IntoOblivion");
 		szCommandLine.Kill();
 		ORoot()->Add(pNativeFactory);
-		pSoundFactory = OMalloc<CWinWaveoutSoundFactory>(&gcMemoryAllocator);
+		pSoundFactory = OTMalloc<CWinWaveoutSoundFactory>(&gcMemoryAllocator);
 		ORoot()->Add(pSoundFactory);
 
 		//The app's input reads the devices from the XML, then adds these.

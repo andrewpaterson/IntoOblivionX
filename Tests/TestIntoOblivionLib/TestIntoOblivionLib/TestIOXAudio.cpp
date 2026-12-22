@@ -19,6 +19,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/GlobalMemory.h"
+#include "BaseLib/GlobalMemoryAllocator.h"
 #include "StandardLib/Objects.h"
 #include "WindowLib/NativeSoundFactory.h"
 #include "WindowLib/NativeSoundMixer.h"
@@ -83,7 +84,7 @@ void TestIOXAudioEffects(void)
 		Ptr<CSoundCelVoice>	pFirst;
 
 		cSounds.Init();
-		pAudio = OMalloc<CIOXAudio>(Ptr<CSoundMixer>());
+		pAudio = OTMalloc<CIOXAudio>(Ptr<CSoundMixer>());
 		AssertTrue(pAudio->Read(TEST_IOX_AUDIO_SOUNDS, TEST_IOX_AUDIO_MUSIC));
 		AssertTrue(pAudio->GetLast(IOXS_PlayerFire).IsNull());
 
@@ -134,7 +135,7 @@ void TestIOXAudioSongs(void)
 		Ptr<CModuleVoice>	pInGame;
 
 		cSounds.Init();
-		pAudio = OMalloc<CIOXAudio>(Ptr<CSoundMixer>());
+		pAudio = OTMalloc<CIOXAudio>(Ptr<CSoundMixer>());
 		AssertTrue(pAudio->Read(TEST_IOX_AUDIO_SOUNDS, TEST_IOX_AUDIO_MUSIC));
 		AssertTrue(pAudio->IsQuiet());
 
@@ -215,7 +216,7 @@ void TestIOXAudioQuit(void)
 		Ptr<CModuleVoice>	pTheme;
 
 		cSounds.Init();
-		pAudio = OMalloc<CIOXAudio>(Ptr<CSoundMixer>());
+		pAudio = OTMalloc<CIOXAudio>(Ptr<CSoundMixer>());
 		AssertTrue(pAudio->Read(TEST_IOX_AUDIO_SOUNDS, TEST_IOX_AUDIO_MUSIC));
 
 		cSounds.PlaySong(IOXSONG_Theme, 2.0f);
@@ -258,7 +259,7 @@ void TestIOXAudioMixer(void)
 	Ptr<CTestIOXSoundFactory>	pSoundFactory;
 
 	ObjectsInit();
-	pSoundFactory = OMalloc<CTestIOXSoundFactory>(&gcMemoryAllocator);
+	pSoundFactory = OTMalloc<CTestIOXSoundFactory>(&gcMemoryAllocator);
 	{
 		Ptr<CSoundMixer>	pMixer;
 		Ptr<CIOXAudio>		pAudio;
@@ -266,9 +267,9 @@ void TestIOXAudioMixer(void)
 		Ptr<CSoundCelVoice>	pFire;
 
 		cSounds.Init();
-		pMixer = OMalloc<CSoundMixer>(&pSoundFactory, (uint32)TEST_IOX_AUDIO_RATE);
+		pMixer = OTMalloc<CSoundMixer>(&pSoundFactory, (uint32)TEST_IOX_AUDIO_RATE);
 		AssertTrue(pMixer->IsOpen());
-		pAudio = OMalloc<CIOXAudio>(pMixer);
+		pAudio = OTMalloc<CIOXAudio>(pMixer);
 		AssertTrue(pAudio->Read(TEST_IOX_AUDIO_SOUNDS, TEST_IOX_AUDIO_MUSIC));
 
 		cSounds.PlaySong(IOXSONG_Theme, 0.0f);

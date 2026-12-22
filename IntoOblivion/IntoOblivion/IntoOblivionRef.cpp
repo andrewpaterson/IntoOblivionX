@@ -19,6 +19,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 
 ** ------------------------------------------------------------------------ **/
 #include "BaseLib/GlobalMemory.h"
+#include "BaseLib/GlobalMemoryAllocator.h"
 #include "StandardLib/Objects.h"
 #include "WinRefLib/WinRefWindowFactory.h"
 #include "WinRefLib/WinRefInput.h"
@@ -50,7 +51,7 @@ int __cdecl main(void)
 		CInt32Rect					cScreen;
 
 		//Rooted while the game runs.  Its windows hold it too, so it's freed after the last of them.
-		pNativeFactory = OMalloc<CWinRefWindowFactory>(&gcMemoryAllocator, INTO_OBLIVION_WIDTH, INTO_OBLIVION_HEIGHT, (char*)NULL);
+		pNativeFactory = OTMalloc<CWinRefWindowFactory>(&gcMemoryAllocator, INTO_OBLIVION_WIDTH, INTO_OBLIVION_HEIGHT, (char*)NULL);
 		ORoot()->Add(pNativeFactory);
 		cScreen.Init(0, 0, INTO_OBLIVION_REF_SCREEN_WIDTH, INTO_OBLIVION_REF_SCREEN_HEIGHT);
 		pNativeFactory->SetScreenArea(&cScreen);

@@ -64,7 +64,7 @@ static Ptr<CImage> IOXHudReadImage(const char* szDirectory, const char* szFile)
 
 	szFilename.Init(szDirectory);
 	cFileUtil.AppendToPath(&szFilename, szFile);
-	pImage = ReadImage(szFilename.Text());
+	pImage = ReadImage(LT_Transient, szFilename.Text());
 	szFilename.Kill();
 	return pImage;
 }
@@ -175,19 +175,19 @@ void CIOXHud::MakeCels(EColourOrder eOrder)
 
 	for (i = 0; i < IOXHI_Count; i++)
 	{
-		apImages[i] = CImageColourConverter::ConvertColour(mapImages.Get(i), eOrder);
+		apImages[i] = CImageColourConverter::ConvertColour(LT_Transient, mapImages.Get(i), eOrder);
 	}
 
-	mpLeftPanel = OMalloc<CImageCel>(apImages[IOXHI_LeftPanel]);
-	mpRightPanel = OMalloc<CImageCel>(apImages[IOXHI_RightPanel]);
+	mpLeftPanel = OTMalloc<CImageCel>(apImages[IOXHI_LeftPanel]);
+	mpRightPanel = OTMalloc<CImageCel>(apImages[IOXHI_RightPanel]);
 	mapDigits.RemoveAll();
 	for (i = 0; i < IOX_HUD_DIGITS; i++)
 	{
-		mapDigits.Add(OMalloc<CImageCel>(apImages[IOXHI_Font], (int32)i * IOX_HUD_DIGIT, 0, ((int32)i + 1) * IOX_HUD_DIGIT, IOX_HUD_DIGIT));
+		mapDigits.Add(OTMalloc<CImageCel>(apImages[IOXHI_Font], (int32)i * IOX_HUD_DIGIT, 0, ((int32)i + 1) * IOX_HUD_DIGIT, IOX_HUD_DIGIT));
 	}
 	mapTitles.RemoveAll();
-	mapTitles.Add(OMalloc<CImageCel>(apImages[IOXHI_Title1]));
-	mapTitles.Add(OMalloc<CImageCel>(apImages[IOXHI_Title2]));
+	mapTitles.Add(OTMalloc<CImageCel>(apImages[IOXHI_Title1]));
+	mapTitles.Add(OTMalloc<CImageCel>(apImages[IOXHI_Title2]));
 	meOrder = eOrder;
 }
 
