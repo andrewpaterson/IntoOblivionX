@@ -22,6 +22,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include <time.h>
 #include "BaseLib/FileUtil.h"
 #include "BaseLib/Logger.h"
+#include "BaseLib/StringHelper.h"
 #include "BaseLib/TypeNames.h"
 #include "BaseLib/TypeConverter.h"
 #include "BaseLib/GlobalMemory.h"
@@ -34,13 +35,6 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "WindowLib/ClearCanvasDraw.h"
 #include "IntoOblivionTick.h"
 #include "IntoOblivionApp.h"
-
-
-#define IOX_SNAPSHOT_VARIABLE		"IOX_SNAPSHOT"
-#define IOX_SNAPSHOT_X_VARIABLE		"IOX_SNAPSHOT_X"
-#define IOX_EXIT_VARIABLE			"IOX_EXIT"
-#define IOX_NO_VULKAN_VARIABLE		"IOX_NO_VULKAN"
-#define IOX_FULLSCREEN_VARIABLE		"IOX_FULLSCREEN"
 
 
 //////////////////////////////////////////////////////////////////////////
@@ -59,9 +53,54 @@ void CIntoOblivionApp::Init(void)
 	mbQuitting = false;
 	mcInput.Init();
 	mszScoreFile.Init();
-	miSnapshotTicks = (getenv(IOX_SNAPSHOT_VARIABLE) != NULL) ? INTO_OBLIVION_SNAPSHOT_TICKS : -1;
+	mszSnapshot.Init();
+	mszSnapshotX.Init();
+	mbSnapshotExit = false;
+	mbVulkan = true;
+	mbFullscreen = false;
+	miSnapshotTicks = -1;
 
 	PostInit();
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// The class's comment says what they are.  One it doesn't have, or that
+// has no value after it, does nothing.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIntoOblivionApp::ReadArguments(int argc, char* argv[])
+{
+	int		i;
+
+	for (i = 1; i < argc; i++)
+	{
+		if (StringCompare(argv[i], INTO_OBLIVION_ARGUMENT_EXIT) == 0)
+		{
+			mbSnapshotExit = true;
+		}
+		else if (StringCompare(argv[i], INTO_OBLIVION_ARGUMENT_NO_VULKAN) == 0)
+		{
+			mbVulkan = false;
+		}
+		else if (StringCompare(argv[i], INTO_OBLIVION_ARGUMENT_FULLSCREEN) == 0)
+		{
+			mbFullscreen = true;
+		}
+		else if (i + 1 < argc)
+		{
+			if (StringCompare(argv[i], INTO_OBLIVION_ARGUMENT_SNAPSHOT) == 0)
+			{
+				mszSnapshot.Set(argv[i + 1]);
+				miSnapshotTicks = INTO_OBLIVION_SNAPSHOT_TICKS;
+			}
+			else if (StringCompare(argv[i], INTO_OBLIVION_ARGUMENT_SNAPSHOT_X) == 0)
+			{
+				mszSnapshotX.Set(argv[i + 1]);
+			}
+		}
+	}
 }
 
 
@@ -75,12 +114,12 @@ void CIntoOblivionApp::Init(void)
 // the root rather than as an unrooted graph.
 //
 //////////////////////////////////////////////////////////////////////////
-bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
+bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[])
 {
-	const char*		szSnapshotX;
 	ARGB32			sBlack;
 	uint32			uiSeed;
 
+	ReadArguments(argc, argv);
 	sBlack = Set32BitColour((uint8)0, (uint8)0, (uint8)0);
 	mpWindow = OTMalloc<CWindow>("Into Oblivion", pcNativeFactory, pcSoundFactory, OTMalloc<CIntoOblivionTick>(this), OTMalloc<CClearCanvasDraw>(sBlack), CFT_RGBX, CCO_BGR, CRGB_24bit, ARGB_8bit);
 	mpWindow->SetContinuous(true);
@@ -99,17 +138,16 @@ bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSound
 		{
 			ReadProgramFiles();
 		}
-		szSnapshotX = getenv(IOX_SNAPSHOT_X_VARIABLE);
-		if ((miSnapshotTicks >= 0) && (szSnapshotX != NULL))
+		if ((miSnapshotTicks >= 0) && !mszSnapshotX.Empty())
 		{
-			mcGame.mcLevel.SetX((float32)atof(szSnapshotX));
+			mcGame.mcLevel.SetX((float32)atof(mszSnapshotX.Text()));
 		}
 		mpScene->Update(&mcGame);
 
 		//Nothing in the window is a widget, so the theme has no font: it only gives the scene its background.
 		mpTheme = OTMalloc<CWindowTheme>(Ptr<CFont>());
 		mpTheme->SetColour(TC_Editor, sBlack);
-		mpDraw = OTMalloc<CIOXCanvasDraw>(mpWindow, mpTheme, mpScene, getenv(IOX_NO_VULKAN_VARIABLE) == NULL);
+		mpDraw = OTMalloc<CIOXCanvasDraw>(mpWindow, mpTheme, mpScene, mbVulkan);
 		mpCanvas = OTMalloc<CCanvas>(mpWindow, mpDraw);
 		mpCanvas->SetAlignment(CSH_Stretch, CSV_Stretch);
 		mpCanvas->SetCanGetFocus(true);
@@ -131,10 +169,10 @@ bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSound
 		mcComponentInput.AddGamepads();
 		mpWindow->SetComponentInput(&mcComponentInput);
 
-		//Alt+Enter goes borderless fullscreen and back; IOX_FULLSCREEN starts it so.
+		//Alt+Enter goes borderless fullscreen and back; --fullscreen starts it so.
 		mbValid = mcComponentInput.BindKeys("Alt+Enter", CIC_ToggleFullscreen) && mbValid;
 		mpWindow->SetWindowSize(INTO_OBLIVION_WIDTH, INTO_OBLIVION_HEIGHT);
-		if (getenv(IOX_FULLSCREEN_VARIABLE) != NULL)
+		if (mbFullscreen)
 		{
 			mpWindow->SetFullscreen(true);
 		}
@@ -163,11 +201,16 @@ void CIntoOblivionApp::Class(void)
 	U_Unknown(CIOXInput, mcInput);
 	M_Pointer(mpAudio);
 	U_Unknown(CChars, mszScoreFile);
+	U_Unknown(CChars, mszSnapshot);
+	U_Unknown(CChars, mszSnapshotX);
 	U_Bool(mbValid);
 	U_Bool(mbInputs);
 	U_Bool(mbGame);
 	U_Bool(mbExit);
 	U_Bool(mbQuitting);
+	U_Bool(mbSnapshotExit);
+	U_Bool(mbVulkan);
+	U_Bool(mbFullscreen);
 	U_Int32(miSnapshotTicks);
 }
 
@@ -188,6 +231,8 @@ void CIntoOblivionApp::Free(void)
 	{
 		mcGame.Kill();
 	}
+	mszSnapshotX.Kill();
+	mszSnapshot.Kill();
 	mszScoreFile.Kill();
 	mcInput.Kill();
 }
@@ -342,21 +387,19 @@ void CIntoOblivionApp::Play(int64 iMilliseconds)
 
 //////////////////////////////////////////////////////////////////////////
 //
-// Counts the ticks down, then saves the window as IOX_SNAPSHOT's file.
-// With IOX_EXIT the window then closes.
+// Counts the ticks down, then saves the window as --snapshot's file.
+// With --exit the window then closes.
 //
 //////////////////////////////////////////////////////////////////////////
 void CIntoOblivionApp::Snapshot(Ptr<CWindow> pWindow)
 {
 	CFileUtil		cFileUtil;
-	const char*		szFilename;
 
 	if (miSnapshotTicks == 0)
 	{
-		szFilename = getenv(IOX_SNAPSHOT_VARIABLE);
-		cFileUtil.TouchDir(szFilename, true);
-		SavePNG(pWindow->GetCanvas()->ReadPixels(), (char*)szFilename);
-		mbExit = mbExit || (getenv(IOX_EXIT_VARIABLE) != NULL);
+		cFileUtil.TouchDir(mszSnapshot.Text(), true);
+		SavePNG(pWindow->GetCanvas()->ReadPixels(), mszSnapshot.Text());
+		mbExit = mbExit || mbSnapshotExit;
 	}
 	else
 	{
@@ -448,14 +491,14 @@ void KillIntoOblivionGlobals(void)
 // WinInputLib's XML device descriptions.
 //
 //////////////////////////////////////////////////////////////////////////
-bool RunIntoOblivionApp(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory)
+bool RunIntoOblivionApp(CNativeWindowFactory* pcNativeFactory, CNativeSoundFactory* pcSoundFactory, CNativeInput* pcNativeInput, const char* szInputDirectory, int argc, char* argv[])
 {
 	Ptr<CIntoOblivionApp>	pApp;
 	bool					bResult;
 
 	pApp = OTMalloc<CIntoOblivionApp>();
 	ORoot()->Add(pApp);
-	bResult = pApp->Setup(pcNativeFactory, pcSoundFactory, pcNativeInput, szInputDirectory);
+	bResult = pApp->Setup(pcNativeFactory, pcSoundFactory, pcNativeInput, szInputDirectory, argc, argv);
 	bResult = bResult && pApp->Run();
 	ORoot()->Remove(pApp);
 	pApp = NULL;

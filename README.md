@@ -10,7 +10,19 @@ says how and where the port is.
   memory with no screen) and its `CMakeLists.txt`.  It runs from `IntoOblivion\IntoOblivion`.  Escape quits.
 - `Tests\TestIntoOblivionLib` tests the library with no window.
 - `Tools\ConvertTextures` made `Data\Textures` from the 2003 game's textures.
-- `iox.py` builds the app in Release x64 with CMake into `..\build\IntoOblivion` and runs it.
+- `iox.py` builds the app in Release x64 with CMake into `..\build\IntoOblivion` and runs it, with the arguments after
+  `run --`.
+
+The app's arguments:
+
+| Argument | Does |
+|---|---|
+| `--fullscreen` | Starts fullscreen; Alt+Enter changes it as it runs. |
+| `--no-vulkan` | Draws the scene with the rasteriser. |
+| `-gdi` | Presents the window with GDI, or X11Lib on Linux, not Vulkan. |
+| `--snapshot <file>` | Saves the window as a PNG after a few ticks, with the game standing still. |
+| `--snapshot-x <x>` | Where in the level the snapshot is taken, its start without this. |
+| `--exit` | Closes the window once the snapshot is saved. |
 
 The repository sits beside `CommonLibraries`, whose projects the solutions build.
 

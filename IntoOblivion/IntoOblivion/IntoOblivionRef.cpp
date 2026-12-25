@@ -35,11 +35,11 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 //
 // Into Oblivion on the reference screen, drawn into memory with nothing
 // on any display: for looking at what it draws where there's no screen,
-// with IOX_SNAPSHOT=file and IOX_EXIT (see CIntoOblivionApp).  Run from
+// with --snapshot <file> and --exit (see CIntoOblivionApp).  Run from
 // the IntoOblivion directory, as on a screen.
 //
 //////////////////////////////////////////////////////////////////////////
-int __cdecl main(void)
+int __cdecl main(int argc, char* argv[])
 {
 	bool	bResult;
 
@@ -57,7 +57,7 @@ int __cdecl main(void)
 		pNativeFactory->SetScreenArea(&cScreen);
 
 		cRefInput.Init();
-		bResult = RunIntoOblivionApp(&pNativeFactory, NULL, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml");
+		bResult = RunIntoOblivionApp(&pNativeFactory, NULL, &cRefInput, "../../../CommonLibraries/Libraries/WinInputLib/xml", argc, argv);
 		cRefInput.Kill();
 
 		ORoot()->Remove(pNativeFactory);

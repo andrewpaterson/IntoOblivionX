@@ -203,8 +203,8 @@ that repository's rules: a design page for what's new, and the sweep before comm
      IOX_EYE_Z 420, IOX_PLANE_Z -48, IOX_FIELD_OF_VIEW 0.581831, IOX_LEVEL_START 150, IOX_LEVEL_END 6180).
    - IOXCanvasDraw sets the view from them before each draw, so the field of view is the draw's, not the file's
      camera's.  It takes the window, as CSceneView does, to draw on the window's Vulkan device.
-   - The app scrolls 25 units a second and goes back to 150 after 6180.  IOX_SNAPSHOT=file, IOX_SNAPSHOT_X=x and
-     IOX_EXIT save a frame and close; IOX_NO_VULKAN draws with the rasteriser.  IntoOblivionRef (Reference) draws into
+   - The app scrolls 25 units a second and goes back to 150 after 6180.  --snapshot <file>, --snapshot-x <x> and
+     --exit save a frame and close; --no-vulkan draws with the rasteriser.  IntoOblivionRef (Reference) draws into
      memory with no screen.
    - The solutions and projects follow StarControlRedux's, but with Khronos's headers from CommonLibraries'
      ThirdParty, as WindowInputTester does, not $(VULKAN_SDK).
@@ -363,12 +363,12 @@ that repository's rules: a design page for what's new, and the sweep before comm
     mode never changed.  WinGdiLib swaps to WS_POPUP over the monitor's whole rectangle and puts the style and
     WINDOWPLACEMENT back (and eats Alt+Enter's WM_SYSCHAR beep); X11Lib sends EWMH's _NET_WM_STATE_FULLSCREEN (or
     sets it before mapping); WinRefLib covers the reference screen.  Keys bound to the new CIC_ToggleFullscreen
-    command toggle it when nothing focussed takes them; the app binds Alt+Enter, and IOX_FULLSCREEN starts it
+    command toggle it when nothing focussed takes them; the app binds Alt+Enter, and --fullscreen starts it
     fullscreen.  VulkanSwapchain already remade itself when the size changed, so nothing was needed there.  Design
     in WindowLib's Docs/libraries/windowlib/backends.md (Fullscreen).  TestWindowLib (26,241, with new tests in
     TestRefWindowScreen and TestKeymap) and TestVulkanWindowLib (812) pass in Release x64; the X11 code compiles
     with GCC in WSL but hasn't been run on an X server (step 12).  Checked live on a 2560x1440 monitor: Alt+Enter
-    goes to 2560x1440 and back to the same 640x480 window, Vulkan and -gdi; IOX_FULLSCREEN starts so; the
+    goes to 2560x1440 and back to the same 640x480 window, Vulkan and -gdi; --fullscreen starts so; the
     snapshot is unchanged.
 
 12. Checks.

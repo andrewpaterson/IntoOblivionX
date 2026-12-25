@@ -70,7 +70,7 @@ int main(int argc, char* argv[])
 			cX11Input.Init();
 			pNativeFactory->SetInput(&cX11Input);
 
-			bResult = RunIntoOblivionApp(&pNativeFactory, &pSoundFactory, &cX11Input, "../../../CommonLibraries/Libraries/WinInputLib/xml");
+			bResult = RunIntoOblivionApp(&pNativeFactory, &pSoundFactory, &cX11Input, "../../../CommonLibraries/Libraries/WinInputLib/xml", argc, argv);
 
 			pNativeFactory->SetInput(NULL);
 			cX11Input.Kill();
