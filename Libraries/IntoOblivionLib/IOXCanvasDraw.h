@@ -44,7 +44,6 @@ public:
 	void	Class(void) override;
 	void	Free(void) override;
 
-	bool	IsVulkan(void) const;
 	void	Redraw(void);
 	void	PlaceView(void);
 	bool	Draw(Ptr<CCanvas> pCanvas) override;
