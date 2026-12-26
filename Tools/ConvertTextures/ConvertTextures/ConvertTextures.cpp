@@ -210,6 +210,7 @@ bool ConvertTextures(const char* szSource, const char* szDestination)
 // PNGs.
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: each program ends what it started, the other way round.
 int __cdecl main(int argc, char* argv[])
 {
 	bool	bResult;

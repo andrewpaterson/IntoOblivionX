@@ -158,6 +158,7 @@ bool CIntoOblivionApp::Setup(CNativeWindowFactory* pcNativeFactory, CNativeSound
 		mpMain->AddComponent(mpCanvas);
 		mpWindow->SetContainer(mpMain);
 
+		//noinspection DuplicatedCode: each app makes its own input, with the devices it takes.
 		mpInput = OTMalloc<CInput>((CNativeInput*)NULL);
 		mbValid = mpInput->Read((char*)szInputDirectory);
 		mpInput->AddNativeInput(pcNativeInput);
@@ -472,6 +473,7 @@ void InitIntoOblivionGlobals(void)
 //
 //
 //////////////////////////////////////////////////////////////////////////
+//noinspection DuplicatedCode: each program ends what it started, the other way round.
 void KillIntoOblivionGlobals(void)
 {
 	ObjectsFlush();
