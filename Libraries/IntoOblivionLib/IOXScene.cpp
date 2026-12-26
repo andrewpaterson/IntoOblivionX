@@ -77,116 +77,6 @@ static const char*	gaszIOXBossParts[IOXBP_Count] =
 
 //////////////////////////////////////////////////////////////////////////
 //
-//
-//////////////////////////////////////////////////////////////////////////
-void CIOXInstances::Init(Ptr<CScene> pScene, Ptr<CMeshEditor> pEditor)
-{
-	PreInit();
-
-	mpScene = pScene;
-	mpEditor = pEditor;
-	mapShown.Init();
-	muiPlaced = 0;
-
-	PostInit();
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CIOXInstances::Class(void)
-{
-	M_Pointer(mpScene);
-	M_Pointer(mpEditor);
-	M_Embedded(mapShown);
-	U_Size(muiPlaced);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CIOXInstances::Free(void)
-{
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-//
-//////////////////////////////////////////////////////////////////////////
-void CIOXInstances::Begin(void)
-{
-	muiPlaced = 0;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The next instance, in the scene at psWorld.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIOXInstances::Place(SFloat4x4* psWorld)
-{
-	Ptr<CConnection>	pConnection;
-
-	if (muiPlaced < mapShown.NumElements())
-	{
-		pConnection = mapShown.Get(muiPlaced)->mapConnections.Get(0);
-		pConnection->msLocalMatrix = *psWorld;
-		pConnection->msWorldMatrix = *psWorld;
-	}
-	else
-	{
-		mapShown.Add(mpScene->AddInstance(mpEditor, psWorld));
-	}
-	muiPlaced++;
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// The next instance, at psPosition unturned, as the 2003 bullets, orbs
-// and dragons' pieces were.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIOXInstances::Place(SFloat32Vec3* psPosition)
-{
-	SFloat4x4	sWorld;
-
-	sWorld.Identity();
-	sWorld.pos.Init(psPosition->x, psPosition->y, psPosition->z, 1.0f);
-	Place(&sWorld);
-}
-
-
-//////////////////////////////////////////////////////////////////////////
-//
-// Those not placed since Begin leave the scene, kept by it as spares.
-//
-//////////////////////////////////////////////////////////////////////////
-void CIOXInstances::End(void)
-{
-	size	uiLast;
-
-	while (mapShown.NumElements() > muiPlaced)
-	{
-		uiLast = mapShown.NumElements() - 1;
-		mpScene->RemoveInstance(mapShown.Get(uiLast));
-		mapShown.RemoveAt(uiLast);
-	}
-}
-
-
-size CIOXInstances::NumShown(void) { return mapShown.NumElements(); }
-Ptr<CInstance> CIOXInstances::GetShown(size uiIndex) { return mapShown.Get(uiIndex); }
-
-
-//////////////////////////////////////////////////////////////////////////
-//
 // The mesh editor called szName in pScene's instances, NULL if none is.
 //
 //////////////////////////////////////////////////////////////////////////
@@ -449,7 +339,7 @@ bool CIOXScene::ReadMeshes(const char* szMeshDirectory)
 		{
 			return false;
 		}
-		mapMeshes.Add(OTMalloc<CIOXInstances>(mpScene, pEditor));
+		mapMeshes.Add(OTMalloc<CSceneInstances>(mpScene, pEditor));
 	}
 	return true;
 }
@@ -572,8 +462,8 @@ void CIOXScene::Update(CIOXGame* pcGame)
 void CIOXScene::PlacePlayer(CIOXGame* pcGame)
 {
 	SIOXPlayer*			psPlayer;
-	Ptr<CIOXInstances>	pPlayer;
-	Ptr<CIOXInstances>	pOrbs;
+	Ptr<CSceneInstances>	pPlayer;
+	Ptr<CSceneInstances>	pOrbs;
 	int32				i;
 
 	psPlayer = &pcGame->msPlayer;
@@ -684,9 +574,9 @@ void CIOXScene::PlaceEnemies(CIOXGame* pcGame)
 //////////////////////////////////////////////////////////////////////////
 void CIOXScene::PlaceSliders(CIOXGame* pcGame)
 {
-	Ptr<CIOXInstances>	pRails;
-	Ptr<CIOXInstances>	pLefts;
-	Ptr<CIOXInstances>	pRights;
+	Ptr<CSceneInstances>	pRails;
+	Ptr<CSceneInstances>	pLefts;
+	Ptr<CSceneInstances>	pRights;
 	SIOXSlider*			psSlider;
 	size				i;
 
@@ -716,8 +606,8 @@ void CIOXScene::PlaceSliders(CIOXGame* pcGame)
 //////////////////////////////////////////////////////////////////////////
 void CIOXScene::PlaceDragons(CIOXGame* pcGame)
 {
-	Ptr<CIOXInstances>	pHeads;
-	Ptr<CIOXInstances>	pTails;
+	Ptr<CSceneInstances>	pHeads;
+	Ptr<CSceneInstances>	pTails;
 	SIOXDragon*			psDragon;
 	size				i;
 	int32				j;
@@ -905,7 +795,7 @@ void CIOXScene::SetEyeX(float32 fX)
 float32 CIOXScene::GetEyeX(void) const { return mfEyeX; }
 Ptr<CScene> CIOXScene::GetScene(void) const { return mpScene; }
 size CIOXScene::NumShown(EIOXMesh eMesh) { return mapMeshes.Get(eMesh)->NumShown(); }
-Ptr<CIOXInstances> CIOXScene::GetInstances(EIOXMesh eMesh) { return mapMeshes.Get(eMesh); }
+Ptr<CSceneInstances> CIOXScene::GetInstances(EIOXMesh eMesh) { return mapMeshes.Get(eMesh); }
 Ptr<CInstance> CIOXScene::GetBossPart(EIOXBossPart ePart) { return mapBoss.Get(ePart); }
 Ptr<CSceneParticles> CIOXScene::GetSparks(void) const { return mpSparks; }
 Ptr<CSceneParticles> CIOXScene::GetExplosions(void) const { return mpExplosions; }

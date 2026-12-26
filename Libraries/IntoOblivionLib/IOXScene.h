@@ -24,6 +24,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #include "StandardLib/Object.h"
 #include "StandardLib/Pointer.h"
 #include "SupportLib/Scene.h"
+#include "SupportLib/SceneInstances.h"
 #include "IOXHud.h"
 #include "IOXLevel.h"
 
@@ -83,34 +84,6 @@ enum EIOXBossPart
 };
 
 
-//Instances of one mesh that come and go, as StarControlRedux's CMeleeInstances: between Begin and End each Place
-//moves the next of those shown to where it's told, or adds one to the scene (CScene::AddInstance) if all are placed;
-//End removes those that weren't placed this time (CScene::RemoveInstance), which the scene keeps hidden as spares.
-class CIOXInstances : public CObject
-{
-CONSTRUCTABLE(CIOXInstances);
-DESTRUCTABLE(CIOXInstances);
-protected:
-	Ptr<CScene>			mpScene;
-	Ptr<CMeshEditor>	mpEditor;
-	CArray<CInstance>	mapShown;
-	size				muiPlaced;  //How many have been placed since Begin.
-
-public:
-	void				Init(Ptr<CScene> pScene, Ptr<CMeshEditor> pEditor);
-	void				Class(void) override;
-	void				Free(void) override;
-
-	void				Begin(void);
-	void				Place(SFloat4x4* psWorld);
-	void				Place(SFloat32Vec3* psPosition);
-	void				End(void);
-
-	size				NumShown(void);
-	Ptr<CInstance>		GetShown(size uiIndex);
-};
-
-
 //What Into Oblivion looks like: a scene with the level in it, seen from where the eye is, and Update puts what the game
 //has where it has it.  The game's numbers are the scene's: the 2003 engine was right-handed too and the converter kept
 //every position.
@@ -128,7 +101,7 @@ DESTRUCTABLE(CIOXScene);
 protected:
 	Ptr<CScene>				mpScene;
 	float32					mfEyeX;
-	CArray<CIOXInstances>	mapMeshes;  //In EIOXMesh's order.
+	CArray<CSceneInstances>	mapMeshes;  //In EIOXMesh's order.
 	CArray<CInstance>		mapBoss;  //In EIOXBossPart's order.
 	float32					mafBombX[2];  //Where the top and bottom bombs hang from the body, across.
 	Ptr<CSceneParticles>	mpSparks;
@@ -148,7 +121,7 @@ public:
 	float32					GetEyeX(void) const;
 	Ptr<CScene>				GetScene(void) const;
 	size					NumShown(EIOXMesh eMesh);
-	Ptr<CIOXInstances>		GetInstances(EIOXMesh eMesh);
+	Ptr<CSceneInstances>	GetInstances(EIOXMesh eMesh);
 	Ptr<CInstance>			GetBossPart(EIOXBossPart ePart);
 	Ptr<CSceneParticles>	GetSparks(void) const;
 	Ptr<CSceneParticles>	GetExplosions(void) const;
