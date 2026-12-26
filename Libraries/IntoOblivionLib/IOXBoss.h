@@ -81,6 +81,9 @@ public:
 	bool			IsBottomCannonShown(void);
 	bool			AreBombsShown(void);
 	bool			IsWhiteEyeShown(void);
+
+protected:
+	void			SetParts(bool bCannons, int32 iCannonPower, int32 iPower);
 };
 
 

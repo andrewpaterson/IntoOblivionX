@@ -33,21 +33,7 @@ void CIOXBoss::Init(void)
 	mfXPosition = 0.0f;
 	mfXSpeed = 0.0f;
 	mfXDistance = 0.0f;
-	mbTopCannon = false;
-	mbBottomCannon = false;
-	mbFrontCannon = false;
-	mfSideCannonFire = 0.0f;
-	mfFrontCannonFire = 0.0f;
-	mfEvilCannonFire = 0.0f;
-	miTopCannonPower = 0;
-	miBottomCannonPower = 0;
-	miPower = 0;
-	mfTopBombSpeed = 0.0f;
-	mfBottomBombSpeed = 0.0f;
-	mfTopBombX = 0.0f;
-	mfBottomBombX = 0.0f;
-	mfWhiteEye = 0.0f;
-	mbWhiteEyeShown = false;
+	SetParts(false, 0, 0);
 }
 
 
@@ -75,22 +61,34 @@ void CIOXBoss::Spawn(float32 fX)
 		mfXPosition = fX - 90.0f;
 		mfXSpeed = -1.0f;
 		mfXDistance = IOX_BOSS_DISTANCE;
-		mbTopCannon = true;
-		mbBottomCannon = true;
-		mbFrontCannon = true;
-		mfSideCannonFire = 0.0f;
-		mfFrontCannonFire = 0.0f;
-		mfEvilCannonFire = 0.0f;
-		miTopCannonPower = IOX_BOSS_CANNON_POWER;
-		miBottomCannonPower = IOX_BOSS_CANNON_POWER;
-		miPower = IOX_BOSS_POWER;
-		mfTopBombSpeed = 0.0f;
-		mfBottomBombSpeed = 0.0f;
-		mfTopBombX = 0.0f;
-		mfBottomBombX = 0.0f;
-		mfWhiteEye = 0.0f;
-		mbWhiteEyeShown = false;
+		SetParts(true, IOX_BOSS_CANNON_POWER, IOX_BOSS_POWER);
 	}
+}
+
+
+//////////////////////////////////////////////////////////////////////////
+//
+// Its cannons, all there or none, and its power, with nothing about to
+// fire, its bombs where they hang and its eye not flashing.
+//
+//////////////////////////////////////////////////////////////////////////
+void CIOXBoss::SetParts(bool bCannons, int32 iCannonPower, int32 iPower)
+{
+	mbTopCannon = bCannons;
+	mbBottomCannon = bCannons;
+	mbFrontCannon = bCannons;
+	mfSideCannonFire = 0.0f;
+	mfFrontCannonFire = 0.0f;
+	mfEvilCannonFire = 0.0f;
+	miTopCannonPower = iCannonPower;
+	miBottomCannonPower = iCannonPower;
+	miPower = iPower;
+	mfTopBombSpeed = 0.0f;
+	mfBottomBombSpeed = 0.0f;
+	mfTopBombX = 0.0f;
+	mfBottomBombX = 0.0f;
+	mfWhiteEye = 0.0f;
+	mbWhiteEyeShown = false;
 }
 
 
