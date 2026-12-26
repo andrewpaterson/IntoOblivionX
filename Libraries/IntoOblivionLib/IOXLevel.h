@@ -28,7 +28,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 //The 2003 game counted time in fiftieths of a second, and its numbers are in those: speeds are units a fiftieth, waits
 //are fiftieths.  The port keeps them, and moves the game on in steps of a 120th of a second, which is IOX_STEP_TIME of
 //them.  What the game did once a frame, it did at 60 frames a second in its 2021 build, so a step does half of it
-//(IOX_FRAME_SHARE): its chances are halved and its pushes are halved (PortPlan.txt question 1).
+//(IOX_FRAME_SHARE): its chances are halved and its pushes are halved.
 #define IOX_TIME_PER_SECOND		50.0f
 #define IOX_STEP_SECONDS		(1.0f / 120.0f)
 #define IOX_STEP_TIME			(IOX_TIME_PER_SECOND * IOX_STEP_SECONDS)
@@ -36,7 +36,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 
 //Where the 2003 game looked from (CLevel::Start): an eye at (x, 60, 420) looking along -z with y up, at the plane
 //everything moves on, z -48 (ZPOSITION).  Its lens was D3DXMatrixPerspectiveFovRH(0.441787, 4/3, 1, 1000), which is
-//IOX_FIELD_OF_VIEW across the width (PortPlan.txt step 0).  The level file's own camera says 45 degrees and isn't used.
+//IOX_FIELD_OF_VIEW across the width.  The level file's own camera says 45 degrees and isn't used.
 #define IOX_EYE_Y				60.0f
 #define IOX_EYE_Z				420.0f
 #define IOX_PLANE_Z				-48.0f

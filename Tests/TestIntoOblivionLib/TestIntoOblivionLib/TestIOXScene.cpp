@@ -139,7 +139,7 @@ void TestIOXSceneRead(void)
 //
 // The level drawn in a 640 by 480 window with no screen, by the
 // rasteriser, from the 2003 eye: the screen's plane at z -48 is 280.2
-// units across and 210.2 up (PortPlan.txt step 0), centred on the eye's
+// units across and 210.2 up, centred on the eye's
 // x and 60 up, and something of the level is in the middle.
 //
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

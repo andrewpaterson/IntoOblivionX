@@ -38,8 +38,8 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 class CIOXGame;
 
 
-//The meshes of what comes and goes, each from its file in Data/Meshes, found there by the 2003 name (PortPlan.txt
-//step 0).  The bullets are in EIOXBulletType's order and the power-ups in EIOXPowerUpState's.
+//The meshes of what comes and goes, each from its file in Data/Meshes, found there by the 2003 name.
+//The bullets are in EIOXBulletType's order and the power-ups in EIOXPowerUpState's.
 enum EIOXMesh
 {
 	IOXM_Player,
@@ -113,7 +113,7 @@ public:
 
 //What Into Oblivion looks like: a scene with the level in it, seen from where the eye is, and Update puts what the game
 //has where it has it.  The game's numbers are the scene's: the 2003 engine was right-handed too and the converter kept
-//every position (PortPlan.txt step 0).
+//every position.
 //
 //Everything that comes and goes is an instance of its mesh placed with the 2003 object's matrix, as the old engine
 //replaced an instance's first matrix with the object's.  The boss is Boss.DRG's seven instances, its cannons and bombs

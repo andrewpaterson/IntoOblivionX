@@ -51,8 +51,8 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #define IOX_EXIT_TIME			300.0f	//and before the demo comes back.
 #define IOX_PLAYER_START_X		80.0f	//Where the player starts when a game does.
 
-//What each enemy killed by the player's bullets or a smart bomb scores (PortPlan.txt question 2b).  Dragons can't be
-//killed, so their 1500 is never given.
+//What each enemy killed by the player's bullets or a smart bomb scores.  Rockets and spinners scored nothing in 2003.
+//Dragons can't be killed, so their 1500 is never given.
 #define IOX_SCORE_BOMBER		100
 #define IOX_SCORE_TURRET		200
 #define IOX_SCORE_SLIDER		300

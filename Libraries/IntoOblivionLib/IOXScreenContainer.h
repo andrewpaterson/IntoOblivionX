@@ -27,7 +27,7 @@ along with Into Oblivion X.  If not, see <http://www.gnu.org/licenses/>.
 #define IOX_SCREEN_ASPECT_HEIGHT	3
 
 
-//Lays its components into the largest 4:3 rectangle in the middle of its area (PortPlan.txt question 5), so the game is
+//Lays its components into the largest 4:3 rectangle in the middle of its area, so the game is
 //seen as it was on a 640 by 480 screen whatever the window's shape: what's beside it, or above and below, is the
 //window's background.
 class CIOXScreenContainer : public CFillContainer
