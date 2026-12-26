@@ -301,9 +301,7 @@ SFloat32Vec3 SIOXPlayer::GetPosition(void)
 //////////////////////////////////////////////////////////////////////////
 void SIOXPlayer::SetPosition(SFloat32Vec3* psPosition)
 {
-	sMatrix.pos.x = psPosition->x;
-	sMatrix.pos.y = psPosition->y;
-	sMatrix.pos.z = psPosition->z;
+	sMatrix.pos.Init(psPosition->x, psPosition->y, psPosition->z, 1.0f);
 }
 
 
